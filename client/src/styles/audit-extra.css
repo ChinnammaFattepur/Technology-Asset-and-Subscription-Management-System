@@ -1,0 +1,75 @@
+.audit-page-controls{display:flex;align-items:center;gap:6px}.audit-page-controls label{display:flex;align-items:center;gap:5px;color:#777e8a;font-size:9px}.audit-page-controls select{height:29px;border:1px solid #30333d;border-radius:7px;background:#17191f;color:#c4c7d0;font-size:10px;padding:0 5px}
+@media(max-width:420px){.audit-pagination{align-items:flex-start;gap:8px}.audit-page-controls{flex-wrap:wrap;justify-content:flex-end}.audit-page-controls label{width:100%;justify-content:flex-end}}
+
+/* Audit activity summary cards */
+.audit-kpi {
+  position: relative;
+  min-width: 0;
+  min-height: 116px;
+  overflow: hidden;
+  padding: 14px;
+  border: 1px solid #34343d;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #1b1c23, #15161c);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.audit-kpi::after {
+  position: absolute;
+  right: -42px;
+  bottom: -54px;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: var(--audit-kpi-glow, rgba(232, 184, 77, 0.08));
+  filter: blur(1px);
+  content: '';
+  pointer-events: none;
+}
+
+.audit-kpi:hover {
+  border-color: var(--audit-kpi-hover, rgba(232, 184, 77, 0.42));
+  box-shadow: 0 9px 22px rgba(0, 0, 0, 0.25);
+}
+
+.audit-kpi > div,
+.audit-kpi > strong,
+.audit-kpi > small { position: relative; z-index: 1; }
+.audit-kpi > div { gap: 8px; color: #9295a3; font-size: 11px; line-height: 1.35; }
+.audit-kpi > div span { min-width: 0; overflow-wrap: anywhere; }
+.audit-kpi i { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; color: var(--audit-kpi-accent, #e8b84d); background: var(--audit-kpi-tint, rgba(232, 184, 77, 0.13)); transition: filter 220ms ease; }
+.audit-kpi:hover i { filter: brightness(1.15); }
+.audit-kpi > strong { margin-top: 9px; color: #f1f1f3; font-size: 25px; line-height: 1.15; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.audit-kpi > small { margin-top: 5px; color: #9295a3; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
+.audit-kpi.gold { --audit-kpi-accent: #e8b84d; --audit-kpi-tint: rgba(232, 184, 77, 0.13); --audit-kpi-glow: rgba(232, 184, 77, 0.08); --audit-kpi-hover: rgba(232, 184, 77, 0.42); }
+.audit-kpi.blue { --audit-kpi-accent: #4099e8; --audit-kpi-tint: rgba(64, 153, 232, 0.13); --audit-kpi-glow: rgba(64, 153, 232, 0.08); --audit-kpi-hover: rgba(64, 153, 232, 0.4); }
+.audit-kpi.green { --audit-kpi-accent: #29c99a; --audit-kpi-tint: rgba(41, 201, 154, 0.13); --audit-kpi-glow: rgba(41, 201, 154, 0.08); --audit-kpi-hover: rgba(41, 201, 154, 0.4); }
+.audit-kpi.purple { --audit-kpi-accent: #a17ae8; --audit-kpi-tint: rgba(161, 122, 232, 0.13); --audit-kpi-glow: rgba(161, 122, 232, 0.08); --audit-kpi-hover: rgba(161, 122, 232, 0.4); }
+.audit-kpi.rose { --audit-kpi-accent: #e45b75; --audit-kpi-tint: rgba(228, 91, 117, 0.13); --audit-kpi-glow: rgba(228, 91, 117, 0.08); --audit-kpi-hover: rgba(228, 91, 117, 0.4); }
+
+@media (max-width: 900px) { .audit-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } }
+@media (max-width: 650px) { .audit-kpi { min-height: 100px; padding: 11px; } .audit-kpi > div { gap: 5px; font-size: 9px; } .audit-kpi i { width: 27px; height: 27px; flex-basis: 27px; } .audit-kpi > strong { margin-top: 7px; font-size: 22px; } .audit-kpi > small { font-size: 9px; } }
+@media (max-width: 360px) { .audit-kpis { grid-template-columns: 1fr; } }
+
+/* Actual distribution values sit over a muted ring for a clear single-category state. */
+.audit-donut-wrap { isolation: isolate; }
+.audit-donut-wrap::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(82%, 164px);
+  height: min(82%, 164px);
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 70%, #30313a 71% 100%);
+  transform: translate(-50%, -50%);
+  content: '';
+  pointer-events: none;
+}
+.audit-donut-wrap > .recharts-responsive-container { position: relative; z-index: 1; }
+.audit-donut-center { z-index: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .audit-kpi,
+  .audit-kpi i { transition-duration: 0.01ms !important; }
+}

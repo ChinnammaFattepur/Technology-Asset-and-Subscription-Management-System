@@ -1,0 +1,68 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Test and coverage outputs
+coverage/
+.nyc_output/
+
+# Local uploads and temporary files
+uploads/
+tmp/
+temp/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Runtime files
+*.pid
+
+# Browser automation profiles
+__browser-profile/
+
+# Nested duplicate project folder
+PrimePro-MERN/
+
+# Automated test artifacts
+/client/test-artifacts/
+/server/test-results/
+**/playwright-report/
+**/.playwright-artifacts*/
+
+# Private uploaded documents
+/server/private-documents/
+
+# Final local screenshots
+/final-1366x768.png
+/final-1440x900.png
+/final-1920x1080.png
+/final-mobile.png
+
+/server/private-documents/
+/client/test-artifacts/
+/server/test-results/
+# Local account creation utility
+/server/create-requested-users.mjs
+
+# Local production inspection utility
+/server/inspect-test-accounts.mjs
+
+# Local admin seeding utility
+/server/src/utils/seedAdmin.js

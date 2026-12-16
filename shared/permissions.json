@@ -1,0 +1,32 @@
+{
+  "roles": ["Super Admin", "Manager", "Employee", "MD / Executive Viewer"],
+  "permissions": {
+    "Super Admin": {
+      "dashboard": ["view"], "services": ["view", "create", "edit", "delete", "manage"],
+      "renewals": ["view", "edit", "manage"], "purchases": ["view", "create", "edit", "delete", "approve", "reject", "manage"],
+      "approvals": ["view", "approve", "reject", "manage"], "payments": ["view", "create", "edit", "manage", "export"],
+      "documents": ["view", "create", "edit", "delete", "manage"], "reports": ["view", "export"],
+      "users": ["view", "create", "edit", "delete", "manage"], "providers": ["view", "create", "edit", "delete", "manage"],
+      "categories": ["view", "create", "edit", "delete", "manage"], "audit": ["view", "export"],
+      "notifications": ["view", "read"], "settings": ["view", "manage"]
+    },
+    "Manager": {
+      "dashboard": ["view"], "services": ["view", "create", "edit", "manage"], "renewals": ["view", "edit", "manage"],
+      "purchases": ["view", "create", "edit", "approve", "reject", "manage"], "approvals": ["view", "approve", "reject"],
+      "payments": ["view", "create", "edit", "export"], "documents": ["view", "create", "edit", "delete"],
+      "reports": ["view", "export"], "providers": ["view"], "categories": ["view"],
+      "notifications": ["view", "read"], "settings": ["view"]
+    },
+    "Employee": {
+      "dashboard": ["view"], "services": ["view"], "renewals": ["view"], "purchases": ["view", "create", "edit"],
+      "approvals": ["view"], "payments": ["view", "export"], "documents": ["view", "create"], "reports": ["view", "export"],
+      "providers": ["view"], "categories": ["view"], "notifications": ["view", "read"], "settings": ["view"]
+    },
+    "MD / Executive Viewer": {
+      "dashboard": ["view"], "services": ["view"], "renewals": ["view"], "purchases": ["view"],
+      "approvals": ["view"], "payments": ["view", "export"], "documents": ["view"], "reports": ["view", "export"],
+      "providers": ["view"], "categories": ["view"], "audit": ["view", "export"],
+      "notifications": ["view", "read"], "settings": ["view"]
+    }
+  }
+}

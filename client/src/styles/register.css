@@ -1,0 +1,184 @@
+.register-screen {
+  --register-gold: #ffd34f;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: center;
+  padding: 16px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 8% 9%, rgba(176, 94, 21, .2), transparent 29%),
+    radial-gradient(ellipse at 5% 93%, rgba(14, 130, 188, .2), transparent 27%),
+    radial-gradient(ellipse at 97% 84%, rgba(236, 150, 18, .17), transparent 27%),
+    radial-gradient(ellipse at 78% 8%, rgba(17, 62, 90, .19), transparent 36%),
+    #070b12;
+  color: #f7f8fc;
+  font-family: Inter, Manrope, "Segoe UI", sans-serif;
+}
+.register-screen * { box-sizing: border-box; }
+.register-screen .register-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: min(520px, calc(100% - 32px));
+  min-height: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(12px, 1.8svh, 20px);
+  margin: 0;
+  padding: clamp(26px, 3.8svh, 42px) clamp(24px, 5vw, 46px);
+  border: 2px solid transparent;
+  border-radius: clamp(30px, 4vw, 44px);
+  background:
+    linear-gradient(145deg, rgba(7, 19, 31, .97), rgba(8, 16, 27, .97) 62%, rgba(10, 24, 37, .98)) padding-box,
+    linear-gradient(110deg, #fff4bc 0%, #ffae1b 7%, #e3f6ff 29%, #73cfff 58%, #fff4bc 82%, #ffad16 100%) border-box;
+  box-shadow: 0 0 0 1px rgba(255, 208, 80, .24), 0 0 30px rgba(245, 168, 24, .22), 0 0 44px rgba(12, 135, 204, .11), inset 0 0 42px rgba(35, 109, 145, .035), inset 0 0 70px rgba(8, 14, 24, .75);
+  animation: register-card-enter .65s cubic-bezier(.2, .7, .25, 1) both, register-frame-glow 7s ease-in-out .7s infinite;
+}
+.register-mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: clamp(64px, 8.5svh, 82px);
+  height: clamp(64px, 8.5svh, 82px);
+  flex: 0 0 auto;
+  place-items: center;
+  align-self: center;
+  border: 2px solid rgba(255, 205, 65, .92);
+  border-radius: clamp(19px, 3svh, 25px);
+  background: linear-gradient(145deg, rgba(69, 49, 14, .7), rgba(18, 28, 39, .94) 60%, rgba(7, 29, 40, .85));
+  box-shadow: 0 0 17px rgba(255, 177, 20, .65), inset 0 0 19px rgba(255, 189, 32, .2), 0 4px 22px rgba(97, 203, 255, .26);
+  color: #ffc21d;
+  font-size: clamp(46px, 7.3svh, 60px);
+  font-style: italic;
+  font-weight: 850;
+  line-height: 1;
+  text-shadow: 0 0 18px rgba(255, 196, 33, .42);
+}
+.register-ribbon { position: absolute; z-index: 0; top: 0; right: 0; width: clamp(140px, 16svh, 190px); height: auto; clip-path: inset(0 round 0 42px 0 0); filter: drop-shadow(0 0 12px rgba(255, 178, 14, .5)); pointer-events: none; }
+.register-title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0 0 7px;
+  color: #fafaff;
+  font-family: Inter, Manrope, "Segoe UI", sans-serif;
+  font-size: clamp(22px, 2vw, 29px);
+  font-weight: 780;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  text-align: center;
+  text-wrap: balance;
+  animation: register-title-enter .55s cubic-bezier(.2, .7, .25, 1) both;
+}
+.register-title-brand { color: #ffd45c; background: linear-gradient(105deg, #fff0a5 0%, #ffd34f 38%, #eda91e 72%, #ffe58b 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-style: italic; }
+.register-title::before,
+.register-title::after { position: absolute; top: 40%; width: clamp(26px, 4vw, 42px); height: 2px; border-radius: 4px; background: linear-gradient(90deg, transparent, #ffca35 62%, #fff19a); box-shadow: 0 0 9px rgba(255, 197, 42, .6); content: ""; }
+.register-title::before { right: calc(100% + 12px); }
+.register-title::after { left: calc(100% + 12px); transform: rotate(180deg); }
+.register-title-rule { display: block; width: 68%; height: 2px; flex: 0 0 auto; margin: 0 auto; border-radius: 50%; background: linear-gradient(90deg, transparent, #ffb91e 18%, #fff09a 48%, #ffb719 78%, transparent); box-shadow: 0 0 10px rgba(255, 179, 26, .7); }
+.register-card > p { margin: 0; color: #c4cbd5; font-size: clamp(16px, 1.5vw, 20px); font-weight: 400; line-height: 1.3; text-align: center; }
+.register-card label { display: grid; gap: clamp(6px, .9svh, 9px); color: #f1f3f7; font-size: clamp(16px, 1.35vw, 18px); font-weight: 650; }
+.register-card label > span:first-child { display: flex; align-items: center; gap: 11px; padding-left: 12px; }
+.register-card label > span:first-child svg { width: 18px; height: 18px; color: #ffd027; stroke-width: 2.2; }
+.register-card .register-field {
+  display: flex;
+  min-width: 0;
+  height: clamp(54px, 6.5svh, 68px);
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 24px);
+  padding: 0 clamp(18px, 2.5vw, 24px);
+  border: 1.5px solid transparent;
+  border-radius: clamp(15px, 2vw, 19px);
+  background: linear-gradient(110deg, rgba(7, 11, 18, .88), rgba(15, 29, 43, .76)) padding-box, linear-gradient(105deg, rgba(255, 189, 55, .82), rgba(154, 183, 204, .48) 52%, rgba(126, 211, 249, .9)) border-box;
+  box-shadow: 0 0 10px rgba(242, 177, 31, .12), 0 0 12px rgba(36, 177, 233, .11), inset 0 1px 0 rgba(255, 255, 255, .025);
+  transition: border-color .22s ease, box-shadow .22s ease, background .22s ease;
+}
+.register-card .register-field:hover:not(:focus-within) { box-shadow: 0 0 13px rgba(242, 177, 31, .18), 0 0 16px rgba(36, 177, 233, .15), inset 0 1px 0 rgba(255, 255, 255, .025); }
+.register-field > svg { width: 25px; height: 25px; flex: 0 0 auto; color: #f7f8fc; stroke-width: 1.9; }
+.register-card input { box-sizing: border-box; width: 100%; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; outline: none; outline-offset: 0; box-shadow: none; background: transparent; color: #f8f9fc; font: 400 clamp(16px, 1.35vw, 19px)/1.3 Inter, Manrope, "Segoe UI", sans-serif; }
+.register-card input::placeholder { color: #b9c0ca; opacity: 1; }
+.register-screen .register-card .register-field:focus-within { outline: 0; background: linear-gradient(110deg, rgba(26, 25, 23, .9), rgba(14, 37, 52, .86)) padding-box, linear-gradient(105deg, #ffcc49, #e6f5ff 55%, #68d1ff) border-box; box-shadow: 0 0 0 1px rgba(255, 207, 76, .55), 0 0 20px rgba(31, 178, 239, .3), 0 0 26px rgba(246, 173, 29, .22), inset 0 0 26px rgba(57, 157, 198, .1); }
+.register-screen .register-card .register-field input:focus,
+.register-screen .register-card .register-field input:focus-visible { border: 0; outline: none; outline-offset: 0; box-shadow: none; }
+.register-card button {
+  display: flex;
+  min-height: clamp(60px, 7.5svh, 74px);
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 4px;
+  border: 2px solid #ffe17a;
+  border-radius: clamp(22px, 3vw, 30px);
+  background: linear-gradient(105deg, #ffe16e 0%, #ffc526 56%, #f1a900 100%);
+  color: #111318;
+  font-size: clamp(21px, 2vw, 26px);
+  font-weight: 780;
+  box-shadow: 0 0 0 1px rgba(255, 226, 123, .48), 0 0 20px rgba(255, 181, 17, .55), 0 7px 22px rgba(213, 127, 4, .24), inset 0 2px 2px rgba(255, 255, 255, .4);
+  transition: filter .2s ease, transform .2s ease, box-shadow .2s ease;
+  cursor: pointer;
+}
+.register-card button svg { width: 24px; height: 24px; }
+.register-card button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 0 28px rgba(255, 181, 17, .75), 0 9px 24px rgba(213, 127, 4, .3); }
+.register-card button:active:not(:disabled) { transform: scale(.985); }
+.register-card button:disabled { opacity: .7; cursor: wait; }
+.register-error { padding: 9px 12px; border: 1px solid rgba(241, 99, 115, .46); border-radius: 10px; background: rgba(110, 32, 42, .25); color: #ffabb4; font-size: 13px; }
+.register-card .register-login-prompt { margin: 0; color: #f4f5f8; font-size: clamp(15px, 1.4vw, 18px); font-weight: 450; text-align: center; }
+.register-login-prompt a { color: #ffd12c; font-weight: 750; text-decoration: underline; text-decoration-color: #ffd12c; text-underline-offset: 4px; }
+@keyframes register-title-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes register-card-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes register-frame-glow { 0%, 100% { box-shadow: 0 0 0 1px rgba(255, 208, 80, .24), 0 0 24px rgba(245, 168, 24, .18), 0 0 36px rgba(12, 135, 204, .1), inset 0 0 42px rgba(35, 109, 145, .035), inset 0 0 70px rgba(8, 14, 24, .75); } 50% { box-shadow: 0 0 0 1px rgba(255, 226, 139, .38), 0 0 32px rgba(245, 168, 24, .26), 0 0 48px rgba(12, 135, 204, .15), inset 0 0 46px rgba(35, 109, 145, .05), inset 0 0 70px rgba(8, 14, 24, .75); } }
+@media (max-width: 900px) {
+  .register-screen { padding: 16px 0; }
+  .register-screen .register-card { width: min(520px, calc(100% - 32px)); padding: clamp(22px, 3.2svh, 34px) clamp(22px, 5vw, 38px); gap: clamp(12px, 1.7svh, 17px); }
+  .register-title::before, .register-title::after { display: none; }
+}
+@media (max-width: 520px) {
+  .register-screen { padding: 12px 0; }
+  .register-screen .register-card { width: calc(100% - 24px); padding: 22px 18px; gap: 13px; border-radius: 26px; }
+  .register-mark { width: 64px; height: 64px; border-radius: 20px; font-size: 46px; }
+  .register-ribbon { width: 125px; clip-path: inset(0 round 0 24px 0 0); }
+  .register-title { padding-bottom: 5px; font-size: clamp(23px, 7vw, 29px); letter-spacing: -.04em; }
+  .register-title-rule { width: 62%; }
+  .register-card > p { font-size: 16px; }
+  .register-card label { gap: 7px; font-size: 16px; }
+  .register-card label > span:first-child { gap: 9px; padding-left: 5px; }
+  .register-card .register-field { height: 54px; gap: 13px; padding: 0 15px; border-radius: 14px; }
+  .register-field > svg { width: 22px; height: 22px; }
+  .register-card input { font-size: 16px; }
+  .register-card button { min-height: 56px; gap: 12px; font-size: 20px; }
+  .register-card .register-login-prompt { font-size: 15px; }
+}
+@media (max-height: 820px) and (min-width: 901px) {
+  .register-screen .register-card { gap: 12px; padding-top: 24px; padding-bottom: 24px; }
+  .register-mark { width: 60px; height: 60px; border-radius: 18px; font-size: 42px; }
+  .register-title { padding-bottom: 4px; font-size: clamp(23px, 2.1vw, 29px); }
+  .register-title-rule { height: 2px; }
+  .register-card > p { font-size: 16px; }
+  .register-card label { gap: 5px; font-size: 15px; }
+  .register-card label > span:first-child { gap: 9px; }
+  .register-card label > span:first-child svg { width: 16px; height: 16px; }
+  .register-card .register-field { height: 50px; gap: 16px; padding: 0 17px; }
+  .register-field > svg { width: 21px; height: 21px; }
+  .register-card input { font-size: 16px; }
+  .register-card button { min-height: 54px; margin-top: 2px; font-size: 20px; }
+  .register-card .register-login-prompt { font-size: 15px; }
+}
+@media (min-height: 1100px) and (min-width: 901px) {
+  .register-screen .register-card { gap: clamp(20px, 2.3svh, 32px); padding: clamp(44px, 5.6svh, 84px) clamp(28px, 5vw, 46px); }
+  .register-mark { width: clamp(82px, 9svh, 120px); height: clamp(82px, 9svh, 120px); font-size: clamp(58px, 7.2svh, 82px); }
+  .register-title { padding-bottom: 12px; font-size: clamp(26px, 2.5vw, 30px); }
+  .register-title-rule { height: 3px; }
+  .register-card > p { font-size: clamp(20px, 1.7vw, 23px); }
+  .register-card label { gap: 12px; font-size: clamp(18px, 1.5vw, 20px); }
+  .register-card .register-field { height: clamp(68px, 7.2svh, 98px); }
+  .register-card input { font-size: clamp(18px, 1.55vw, 21px); }
+  .register-card button { min-height: clamp(76px, 8svh, 102px); margin-top: 8px; font-size: clamp(24px, 2vw, 28px); }
+  .register-card .register-login-prompt { font-size: clamp(17px, 1.5vw, 20px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .register-screen *, .register-screen *::before, .register-screen *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

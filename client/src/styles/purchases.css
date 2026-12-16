@@ -1,0 +1,1066 @@
+/* Purchase Management & Approval Workflow Module - Scoped Styles */
+.purchases-header {
+  flex-wrap: wrap;
+}
+
+.purchases-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.purchases-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.approvals-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 16px;
+}
+
+/* Approval Workflow KPI cards are intentionally scoped so purchase and payment
+   summaries keep their existing presentation. */
+.approvals-kpi-grid .approvals-kpi-card {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 154px;
+  padding: 19px 18px;
+  border: 1px solid color-mix(in srgb, var(--approval-accent) 28%, #292c35);
+  border-radius: 19px;
+  background:
+    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--approval-accent) 14%, transparent), transparent 52%),
+    linear-gradient(145deg, #1b1d24 0%, #111318 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.025), 0 8px 22px rgba(0,0,0,.12);
+  text-align: left;
+  transition: border-color .22s ease, box-shadow .22s ease, background .3s ease;
+}
+.approvals-kpi-grid .approvals-kpi-card::before,
+.approvals-kpi-grid .approvals-kpi-card::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -34px;
+  bottom: -54px;
+  width: 156px;
+  height: 100px;
+  border: 1px solid color-mix(in srgb, var(--approval-accent) 21%, transparent);
+  border-radius: 50%;
+  background: linear-gradient(135deg, transparent 12%, color-mix(in srgb, var(--approval-accent) 10%, transparent));
+  transform: rotate(-17deg);
+  transition: transform .35s ease, opacity .35s ease;
+  pointer-events: none;
+}
+.approvals-kpi-grid .approvals-kpi-card::after {
+  right: -22px;
+  bottom: -68px;
+  width: 132px;
+  opacity: .65;
+  transform: rotate(-17deg) translateX(-12px);
+}
+.approvals-kpi-grid .approvals-kpi-card:hover {
+  border-color: color-mix(in srgb, var(--approval-accent) 62%, #343741);
+  box-shadow: 0 10px 26px rgba(0,0,0,.23), 0 0 22px color-mix(in srgb, var(--approval-accent) 10%, transparent);
+}
+.approvals-kpi-grid .approvals-kpi-card:hover::before { transform: rotate(-17deg) translate(-7px,-5px); }
+.approvals-kpi-grid .approvals-kpi-card:hover::after { transform: rotate(-17deg) translate(0,-4px); }
+.approvals-kpi-grid .approvals-kpi-card .stat-icon {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--approval-accent) 13%, #17191f);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--approval-accent) 25%, transparent);
+  color: var(--approval-accent);
+}
+.approvals-kpi-grid .approvals-kpi-card .stat-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 0;
+  width: 100%;
+  padding-right: 48px;
+  text-align: left;
+}
+.approvals-kpi-grid .approvals-kpi-card .stat-label {
+  color: #b9bdc8;
+  font-size: 11px;
+  font-weight: 620;
+  line-height: 1.4;
+}
+.approvals-kpi-grid .approvals-kpi-card .stat-value {
+  margin: 12px 0 5px;
+  color: #f7f7fa;
+  font-size: clamp(25px, 2vw, 32px);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+}
+.approvals-kpi-grid .approvals-kpi-card .stat-sub {
+  color: #838895;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.approvals-kpi-grid .approvals-kpi-card.orange,
+.approvals-kpi-grid .approvals-kpi-card.gold { --approval-accent: #efb84f; }
+.approvals-kpi-grid .approvals-kpi-card.green { --approval-accent: #39cf8b; }
+.approvals-kpi-grid .approvals-kpi-card.red { --approval-accent: #ef6472; }
+.approvals-kpi-grid .approvals-kpi-card.purple { --approval-accent: #a781fa; }
+
+@media (prefers-reduced-motion: reduce) {
+  .approvals-kpi-grid .approvals-kpi-card,
+  .approvals-kpi-grid .approvals-kpi-card::before,
+  .approvals-kpi-grid .approvals-kpi-card::after { transition-duration: .01ms; }
+}
+
+.stat-card.purchase-kpi {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  text-align: left;
+  min-height: 116px;
+  padding: 13px 14px;
+  border: 1px solid #292c35;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #1a1c23, #14161b);
+  box-shadow: none;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.stat-card.purchase-kpi::after,
+.stat-card.payment-kpi::after {
+  content: '';
+  position: absolute;
+  right: -42px;
+  bottom: -54px;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: var(--purchase-kpi-glow, rgba(229, 173, 67, 0.08));
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+.stat-card.purchase-kpi:hover,
+.stat-card.payment-kpi:hover {
+  border-color: rgba(229, 173, 67, 0.36);
+  box-shadow: 0 9px 22px rgba(0, 0, 0, 0.25);
+}
+
+.purchase-kpi-top,
+.payment-kpi-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #a1a6b2;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.stat-card.purchase-kpi .stat-label,
+.stat-card.payment-kpi .stat-label {
+  min-width: 0;
+  color: #a1a6b2;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.purchase-kpi-icon,
+.payment-kpi-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(229, 173, 67, 0.12);
+  color: #e5ad43;
+  font-style: normal;
+  transition: color 220ms ease, filter 220ms ease;
+}
+
+.stat-card.purchase-kpi:hover .purchase-kpi-icon,
+.stat-card.payment-kpi:hover .payment-kpi-icon {
+  filter: brightness(1.15);
+}
+
+.stat-card.purchase-kpi .stat-value,
+.stat-card.payment-kpi .stat-value {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin: 9px 0 3px;
+  color: #fff;
+  font-size: clamp(19px, 1.6vw, 25px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.stat-card.purchase-kpi .stat-sub,
+.stat-card.payment-kpi .stat-sub {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin: 0;
+  color: #828794;
+  font-size: 10px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.stat-card.purchase-kpi.green,
+.stat-card.payment-kpi.green {
+  --purchase-kpi-glow: rgba(34, 199, 122, 0.09);
+}
+.stat-card.purchase-kpi.orange,
+.stat-card.payment-kpi.orange {
+  --purchase-kpi-glow: rgba(242, 169, 59, 0.1);
+}
+.stat-card.purchase-kpi.red,
+.stat-card.payment-kpi.red {
+  --purchase-kpi-glow: rgba(239, 83, 101, 0.1);
+}
+.stat-card.purchase-kpi.blue,
+.stat-card.payment-kpi.blue {
+  --purchase-kpi-glow: rgba(57, 150, 245, 0.09);
+}
+.stat-card.purchase-kpi.purple,
+.stat-card.payment-kpi.purple {
+  --purchase-kpi-glow: rgba(147, 100, 245, 0.09);
+}
+
+.stat-card.purchase-kpi.green .purchase-kpi-icon,
+.stat-card.payment-kpi.green .payment-kpi-icon {
+  color: #22c77a;
+  background: rgba(34, 199, 122, 0.11);
+}
+.stat-card.purchase-kpi.orange .purchase-kpi-icon,
+.stat-card.payment-kpi.orange .payment-kpi-icon {
+  color: #f2a93b;
+  background: rgba(242, 169, 59, 0.11);
+}
+.stat-card.purchase-kpi.red .purchase-kpi-icon,
+.stat-card.payment-kpi.red .payment-kpi-icon {
+  color: #ef5365;
+  background: rgba(239, 83, 101, 0.11);
+}
+.stat-card.purchase-kpi.blue .purchase-kpi-icon,
+.stat-card.payment-kpi.blue .payment-kpi-icon {
+  color: #3996f5;
+  background: rgba(57, 150, 245, 0.11);
+}
+.stat-card.purchase-kpi.purple .purchase-kpi-icon,
+.stat-card.payment-kpi.purple .payment-kpi-icon {
+  color: #9364f5;
+  background: rgba(147, 100, 245, 0.11);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-card.purchase-kpi,
+  .stat-card.payment-kpi,
+  .purchase-kpi-icon,
+  .payment-kpi-icon {
+    transition-duration: 0.01ms;
+  }
+}
+
+.purchases-toolbar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.purchase-date-range-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #12141a;
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.purchase-date-range-bar label {
+  display: grid;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--secondary);
+  min-width: 0;
+  flex: 1 1 180px;
+  max-width: 260px;
+}
+
+.purchase-date-range-bar input {
+  width: 100%;
+  min-width: 0;
+  background: #0d0f14;
+  border: 1px solid #373a44;
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: #ffffff;
+  outline: 0;
+  font-size: 12.5px;
+}
+
+.purchase-date-range-bar input:focus {
+  border-color: var(--gold);
+}
+
+.request-id-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.request-id-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: rgba(229, 173, 67, 0.13);
+  border: 1px solid rgba(229, 173, 67, 0.28);
+  color: var(--gold-hover);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.overdue-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(239, 83, 101, 0.18);
+  border: 1px solid rgba(239, 83, 101, 0.35);
+  color: #ff8a97;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* Workflow Rules Config Panel */
+.workflow-config-panel {
+  margin-bottom: 18px;
+}
+
+.config-subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+.workflow-config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.workflow-config-grid label {
+  display: grid;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--secondary);
+  min-width: 0;
+}
+
+.workflow-config-grid input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  background: #0d0f14;
+  border: 1px solid #373a44;
+  border-radius: 8px;
+  padding: 10px 11px;
+  color: #ffffff;
+  outline: 0;
+}
+
+.workflow-config-grid input[type="number"]:focus {
+  border-color: var(--gold);
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 6, 9, 0.78);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  z-index: 80;
+}
+
+.modal-card {
+  width: min(780px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.68);
+  display: grid;
+  gap: 16px;
+}
+
+.modal-card.purchase-detail-modal {
+  width: min(820px, 100%);
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+}
+
+.modal-head h2 {
+  margin: 4px 0 3px;
+  font-size: 19px;
+  color: #ffffff;
+}
+
+.modal-head p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--secondary);
+}
+
+.detail-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+/* Purchase Form Modal */
+.purchase-form-body {
+  display: grid;
+  gap: 16px;
+}
+
+.purchase-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.purchase-form-grid label {
+  display: grid;
+  gap: 6px;
+  color: var(--secondary);
+  font-size: 11.5px;
+  min-width: 0;
+}
+
+.purchase-form-grid label.span-2 {
+  grid-column: span 2;
+}
+
+.purchase-form-grid input,
+.purchase-form-grid select,
+.purchase-form-grid textarea {
+  width: 100%;
+  min-width: 0;
+  background: #0d0f14;
+  border: 1px solid #373a44;
+  border-radius: 8px;
+  padding: 10px 11px;
+  color: #ffffff;
+  outline: 0;
+  font: inherit;
+  font-size: 13px;
+}
+
+.purchase-form-grid textarea {
+  resize: vertical;
+  min-height: 68px;
+}
+
+.purchase-form-grid input:focus,
+.purchase-form-grid select:focus,
+.purchase-form-grid textarea:focus {
+  border-color: var(--gold);
+}
+
+.purchase-form-grid input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.purchase-form-grid input[aria-invalid="true"],
+.purchase-form-grid textarea[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.calculated-total-input {
+  color: var(--gold-hover) !important;
+  font-weight: 700;
+  background: rgba(229, 173, 67, 0.08) !important;
+  border-color: rgba(229, 173, 67, 0.32) !important;
+}
+
+.attachments-builder {
+  background: #12141a;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+  display: grid;
+  gap: 10px;
+}
+
+.attachments-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.attachments-head b {
+  font-size: 12.5px;
+  color: #ffffff;
+}
+
+.attachments-head span {
+  font-size: 11.5px;
+  color: var(--secondary);
+}
+
+.attachment-input-row {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.attachment-input-row input {
+  width: 100%;
+  min-width: 0;
+  background: #0d0f14;
+  border: 1px solid #373a44;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #ffffff;
+  font-size: 12.5px;
+  outline: 0;
+}
+
+.attachment-input-row input:focus {
+  border-color: var(--gold);
+}
+
+.attachment-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  color: #e4e6ec;
+  font-size: 12px;
+}
+
+.attachment-chip button,
+.attachment-chip a {
+  border: 0;
+  background: transparent;
+  color: var(--secondary);
+  display: inline-grid;
+  place-items: center;
+  padding: 2px;
+}
+
+.attachment-chip button:hover,
+.attachment-chip a:hover {
+  color: var(--gold-hover);
+}
+
+.confirm-submit-box {
+  border: 1px solid rgba(229, 173, 67, 0.42);
+  background: rgba(229, 173, 67, 0.08);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.confirm-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--gold-hover);
+  flex: 1 1 260px;
+}
+
+.confirm-copy b {
+  display: block;
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.confirm-copy p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+.confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.danger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(239, 83, 101, 0.55);
+  background: rgba(239, 83, 101, 0.2);
+  color: #ff9ba6;
+  border-radius: 9px;
+  padding: 9px 15px;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.danger-btn:hover:not(:disabled) {
+  background: rgba(239, 83, 101, 0.32);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
+.danger-btn.outline {
+  background: transparent;
+}
+
+.danger-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Purchase Detail Modal Sections */
+.purchases-page .renewal-detail-grid,
+.approvals-page .renewal-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.purchases-page .detail-box,
+.approvals-page .detail-box {
+  min-width: 0;
+  background: #12141a;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.purchases-page .detail-box span,
+.approvals-page .detail-box span {
+  font-size: 11px;
+  color: var(--secondary);
+}
+
+.purchases-page .detail-box strong,
+.approvals-page .detail-box strong {
+  font-size: 13.5px;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.purchases-page .detail-box strong.gold-text,
+.approvals-page .detail-box strong.gold-text {
+  color: var(--gold-hover);
+}
+
+.detail-sub {
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.danger-text {
+  color: #ff8a97 !important;
+}
+
+.detail-text-section {
+  display: grid;
+  gap: 10px;
+  background: #12141a;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.detail-text-section span {
+  display: block;
+  font-size: 11px;
+  color: var(--secondary);
+  margin-bottom: 3px;
+}
+
+.detail-text-section p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #eceef4;
+  white-space: pre-wrap;
+}
+
+.detail-attachments {
+  display: grid;
+  gap: 8px;
+}
+
+.detail-attachments > span {
+  font-size: 11.5px;
+  color: var(--secondary);
+}
+
+.approval-stages-box {
+  background: #12141a;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.stages-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stages-head b {
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.stages-head span {
+  font-size: 11.5px;
+  color: var(--gold-hover);
+}
+
+.stages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+}
+
+.stage-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.stage-card.approved {
+  border-color: rgba(34, 199, 122, 0.35);
+}
+
+.stage-card.rejected {
+  border-color: rgba(239, 83, 101, 0.38);
+}
+
+.stage-card.changes-requested {
+  border-color: rgba(242, 169, 59, 0.38);
+}
+
+.stage-card.pending {
+  border-color: rgba(229, 173, 67, 0.3);
+}
+
+.stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stage-top b {
+  font-size: 12.5px;
+  color: #ffffff;
+}
+
+.stage-card small {
+  font-size: 11.5px;
+  color: var(--secondary);
+}
+
+.stage-decider {
+  color: var(--muted) !important;
+}
+
+.approval-history-box {
+  background: #12141a;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.approval-history-box > b {
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.history-timeline {
+  display: grid;
+  gap: 10px;
+}
+
+.history-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.history-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin-top: 5px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(229, 173, 67, 0.16);
+}
+
+.history-content {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.history-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.history-row-top b {
+  font-size: 12.5px;
+  color: #ffffff;
+}
+
+.history-row-top span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.history-content small {
+  font-size: 11.5px;
+  color: var(--secondary);
+}
+
+.history-content p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #e2e4ea;
+  line-height: 1.45;
+}
+
+.history-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.detail-action-panel {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.comment-input-label {
+  display: grid;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--secondary);
+}
+
+.comment-input-label textarea {
+  width: 100%;
+  min-width: 0;
+  background: #0d0f14;
+  border: 1px solid #373a44;
+  border-radius: 8px;
+  padding: 9px 11px;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12.5px;
+  resize: vertical;
+  outline: 0;
+}
+
+.comment-input-label textarea:focus {
+  border-color: var(--gold);
+}
+
+/* Responsive Breakpoints (1920px down to mobile) */
+@media (max-width: 1250px) {
+  .purchases-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1400px) {
+  .approvals-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .purchases-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .approvals-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .workflow-config-grid,
+  .attachment-input-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .purchase-date-range-bar label {
+    max-width: 100%;
+  }
+  .purchase-form-grid,
+  .purchases-page .renewal-detail-grid,
+  .approvals-page .renewal-detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .purchase-form-grid label.span-2 {
+    grid-column: span 1;
+  }
+  .modal-backdrop {
+    padding: 10px;
+  }
+  .modal-card {
+    padding: 16px;
+    max-height: 94dvh;
+  }
+}
+
+@media (max-width: 460px) {
+  .purchases-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat-card.purchase-kpi {
+    min-height: 106px;
+    padding: 10px;
+  }
+  .purchase-kpi-top,
+  .stat-card.purchase-kpi .stat-label {
+    font-size: 9.5px;
+  }
+  .purchase-kpi-icon {
+    flex-basis: 26px;
+    width: 26px;
+    height: 26px;
+  }
+  .stat-card.purchase-kpi .stat-value {
+    margin-top: 7px;
+    font-size: 21px;
+  }
+  .stat-card.purchase-kpi .stat-sub {
+    font-size: 9px;
+  }
+  .approvals-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .approvals-kpi-grid .approvals-kpi-card {
+    min-height: 138px;
+    padding: 17px;
+  }
+  .purchases-header-actions {
+    width: 100%;
+  }
+  .purchases-header-actions .primary-btn,
+  .purchases-header-actions .ghost-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .purchases-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

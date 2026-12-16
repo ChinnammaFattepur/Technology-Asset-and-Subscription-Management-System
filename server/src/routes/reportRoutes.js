@@ -1,0 +1,13 @@
+import {Router} from 'express';
+import {protect} from '../middleware/auth.js';
+import {requirePermission} from '../config/permissions.js';
+import {getReport,exportReport} from '../controllers/reportsController.js';
+import {auditSuccessfulMutation} from '../utils/audit.js';
+const r=Router();
+const asyncRoute=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(e=>next(e));
+r.use((req,res,next)=>{res.set('Cache-Control','no-store, no-cache, must-revalidate');res.set('Pragma','no-cache');next();});
+r.use(protect,auditSuccessfulMutation('Reports & Analytics'));
+r.get('/export',requirePermission('reports','export'),asyncRoute(exportReport));
+r.get('/',requirePermission('reports','view'),(req,res,next)=>{req.params.section='overview';return asyncRoute(getReport)(req,res,next);});
+r.get('/:section',requirePermission('reports','view'),asyncRoute(getReport));
+export default r;

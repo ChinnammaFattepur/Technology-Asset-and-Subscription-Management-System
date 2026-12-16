@@ -1,0 +1,51 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Test and coverage outputs
+coverage/
+.nyc_output/
+
+# Local uploads and temporary files
+uploads/
+tmp/
+temp/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Runtime files
+*.pid
+
+# Browser automation profiles
+__browser-profile/
+
+# Nested duplicate project folder
+PrimePro-MERN/
+
+# Automated test artifacts
+
+**/playwright-report/
+**/.playwright-artifacts*/
+
+# Private uploaded documents
+
+# Generated seed manifest
+/src/seed/.seed-manifest.json

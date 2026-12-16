@@ -1,0 +1,136 @@
+.renewals-page .search.compact,
+.purchases-page .list-panel .search.compact,
+.approvals-page .list-panel .search.compact,
+.payments-page .list-panel .search.compact {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  flex: 0 1 360px;
+  width: min(100%, 360px);
+  max-width: 360px;
+  min-width: 0;
+  height: 46px;
+  gap: 10px;
+  padding: 0 13px;
+  border: 1px solid #30313a;
+  border-radius: 10px;
+  background: #1b1c23;
+  color: #9295a3;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+
+.renewals-page .search.compact:hover,
+.purchases-page .list-panel .search.compact:hover,
+.approvals-page .list-panel .search.compact:hover,
+.payments-page .list-panel .search.compact:hover {
+  border-color: #454650;
+}
+
+.renewals-page .search.compact:focus-within,
+.purchases-page .list-panel .search.compact:focus-within,
+.approvals-page .list-panel .search.compact:focus-within,
+.payments-page .list-panel .search.compact:focus-within {
+  border-color: #d9a83e;
+  box-shadow: 0 0 0 3px rgb(217 168 62 / 12%);
+}
+
+.renewals-page .search.compact > svg,
+.purchases-page .list-panel .search.compact > svg,
+.approvals-page .list-panel .search.compact > svg,
+.payments-page .list-panel .search.compact > svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  color: #9295a3;
+  transition: color 200ms ease;
+}
+
+.renewals-page .search.compact:focus-within > svg,
+.purchases-page .list-panel .search.compact:focus-within > svg,
+.approvals-page .list-panel .search.compact:focus-within > svg,
+.payments-page .list-panel .search.compact:focus-within > svg {
+  color: #d9a83e;
+}
+
+.renewals-page .search.compact input,
+.purchases-page .list-panel .search.compact input,
+.approvals-page .list-panel .search.compact input,
+.payments-page .list-panel .search.compact input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  box-shadow: none;
+  appearance: none;
+  background: transparent;
+  color: #f1f1f3;
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.renewals-page .search.compact input::placeholder,
+.purchases-page .list-panel .search.compact input::placeholder,
+.approvals-page .list-panel .search.compact input::placeholder,
+.payments-page .list-panel .search.compact input::placeholder {
+  color: #9295a3;
+  opacity: 1;
+}
+
+.renewals-page .search.compact input:focus-visible,
+.purchases-page .list-panel .search.compact input:focus-visible,
+.approvals-page .list-panel .search.compact input:focus-visible,
+.payments-page .list-panel .search.compact input:focus-visible {
+  outline: 0;
+}
+
+.renewals-page .search.compact input:disabled,
+.purchases-page .list-panel .search.compact input:disabled,
+.approvals-page .list-panel .search.compact input:disabled,
+.payments-page .list-panel .search.compact input:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+@media (max-width: 580px) {
+  .renewals-page .search.compact,
+  .purchases-page .list-panel .search.compact,
+  .approvals-page .list-panel .search.compact,
+  .payments-page .list-panel .search.compact {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    gap: 8px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .renewals-page .search.compact input,
+  .purchases-page .list-panel .search.compact input,
+  .approvals-page .list-panel .search.compact input,
+  .payments-page .list-panel .search.compact input {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .renewals-page .search.compact,
+  .purchases-page .list-panel .search.compact,
+  .approvals-page .list-panel .search.compact,
+  .payments-page .list-panel .search.compact,
+  .renewals-page .search.compact > svg,
+  .purchases-page .list-panel .search.compact > svg,
+  .approvals-page .list-panel .search.compact > svg,
+  .payments-page .list-panel .search.compact > svg {
+    transition-duration: 0.01ms;
+  }
+}

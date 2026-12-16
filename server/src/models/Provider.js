@@ -1,0 +1,4 @@
+import mongoose from 'mongoose';
+const schema=new mongoose.Schema({name:{type:String,required:true,unique:true,trim:true},normalizedName:{type:String,trim:true,select:false},website:{type:String,default:'',trim:true},contactName:{type:String,default:'',trim:true},email:{type:String,default:'',trim:true,lowercase:true},phone:{type:String,default:'',trim:true},category:{type:String,default:'',trim:true},logoUrl:{type:String,default:'',trim:true},address:{type:String,default:'',trim:true},description:{type:String,default:'',trim:true},active:{type:Boolean,default:true},createdBy:{type:mongoose.Schema.Types.ObjectId,ref:'User',default:null},updatedBy:{type:mongoose.Schema.Types.ObjectId,ref:'User',default:null}},{timestamps:true});
+schema.index({normalizedName:1},{unique:true,partialFilterExpression:{normalizedName:{$type:'string'}}});
+export default mongoose.model('Provider',schema);

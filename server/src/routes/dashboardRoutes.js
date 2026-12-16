@@ -1,0 +1,1 @@
+import {Router} from 'express';import {summary} from '../controllers/dashboardController.js';import {protect} from '../middleware/auth.js';import {requirePermission} from '../config/permissions.js';const r=Router();r.get('/summary',protect,requirePermission('dashboard','view'),summary);export default r;

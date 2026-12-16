@@ -1,0 +1,1 @@
+{"name":"primepro-mern","private":true,"version":"1.0.0","scripts":{"install:all":"npm --prefix server install && npm --prefix client install","dev":"concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"","dev:test":"concurrently \"npm run dev:test --prefix server\" \"npm run dev:test --prefix client\""},"devDependencies":{"concurrently":"^9.2.5"}}
