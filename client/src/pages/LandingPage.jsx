@@ -60,6 +60,24 @@ export default function LandingPage(){
   const [overview,setOverview]=useState({loading:false,error:false,metrics:{assets:null,subscriptions:null,approvals:null,renewals:null}});
   const closeMenu=()=>setMenuOpen(false);
   useEffect(()=>{
+    if(!menuOpen||window.innerWidth>1050)return undefined;
+    const previousOverflow=document.body.style.overflow;
+    const closeOnEscape=event=>{
+      if(event.key==='Escape')setMenuOpen(false);
+    };
+    const closeOnDesktopResize=()=>{
+      if(window.innerWidth>1050)setMenuOpen(false);
+    };
+    document.body.style.overflow='hidden';
+    window.addEventListener('keydown',closeOnEscape);
+    window.addEventListener('resize',closeOnDesktopResize);
+    return()=>{
+      document.body.style.overflow=previousOverflow;
+      window.removeEventListener('keydown',closeOnEscape);
+      window.removeEventListener('resize',closeOnDesktopResize);
+    };
+  },[menuOpen]);
+  useEffect(()=>{
     if(!user){setOverview({loading:false,error:false,metrics:{assets:null,subscriptions:null,approvals:null,renewals:null}});return;}
     let active=true;
     setOverview({loading:true,error:false,metrics:{assets:null,subscriptions:null,approvals:null,renewals:null}});

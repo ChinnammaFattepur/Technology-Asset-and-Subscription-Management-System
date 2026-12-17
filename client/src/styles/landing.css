@@ -42,8 +42,9 @@
 .lp-footer-main>div:not(:first-child)>a:hover::after{transform:scaleX(1)}
 .lp-footer-main>div:not(:first-child)>a:focus-visible,.lp-footer-bottom>a:focus-visible{outline:2px solid #f4b740;outline-offset:5px;border-radius:2px}
 .lp-footer-main>.lp-footer-contact{gap:16px}
-.lp-footer-main>.lp-footer-contact>.lp-footer-contact-link{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;color:#f1f5f9;white-space:normal}
+.lp-footer-main>.lp-footer-contact>.lp-footer-contact-link{display:flex;align-items:center;gap:12px;width:100%;min-width:0;min-height:68px;padding:12px 14px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff08;color:#f1f5f9;white-space:normal;transition:border-color .22s ease,background-color .22s ease}
 .lp-footer-main>.lp-footer-contact>.lp-footer-contact-link::after{display:none}
+.lp-footer-main>.lp-footer-contact>.lp-footer-contact-link:hover{border-color:#f4b74055;background:#f4b7400b}
 .lp-footer-contact-link>svg{flex:0 0 24px;color:#f4b740;stroke-width:1.8}
 .lp-footer-contact-link>span{display:flex;min-width:0;flex-direction:column;gap:2px}
 .lp-footer-contact-link strong{color:#f1f5f9;font-size:14px;font-weight:var(--landing-semibold);line-height:1.4}
@@ -59,6 +60,8 @@
 .lp-footer-bottom>a:hover svg{transform:rotate(180deg) translateY(2px)}
 @media(min-width:761px) and (max-width:1100px){.lp-footer-main{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 28px;padding:48px 0 40px}.lp-footer-main>div:first-child{grid-column:span 1}}
 @media(max-width:760px){.lp-footer-main{grid-template-columns:minmax(0,1fr);gap:26px;padding:42px 0 34px}.lp-footer-main>div:first-child{grid-column:auto}.lp-footer-main>div:first-child p{margin-top:15px}.lp-footer-main>div:not(:first-child){gap:11px}.lp-footer-bottom{align-items:flex-start;gap:10px 18px;padding:16px 0;font-size:12px}.lp-footer-bottom>span{flex:1 1 180px}.lp-footer-bottom>a{margin-left:auto}}
+@media(min-width:391px) and (max-width:760px){.lp-footer-main>.lp-footer-contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lp-footer-main>.lp-footer-contact>b{grid-column:1/-1;margin:0}.lp-footer-main>.lp-footer-contact>.lp-footer-contact-link{width:auto;min-height:76px;gap:9px;padding:10px}.lp-footer-contact-link>svg{flex-basis:20px;width:20px;height:20px}.lp-footer-contact-link strong{font-size:13px}.lp-footer-contact-link small{font-size:12px}}
+@media(max-width:390px){.lp-footer-main>.lp-footer-contact{display:flex;flex-direction:column;gap:11px}.lp-footer-main>.lp-footer-contact>.lp-footer-contact-link{width:100%}}
 @media(max-width:374px){.lp-footer-main,.lp-footer-bottom{width:calc(100% - 32px)}.lp-footer-bottom{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.lp-footer-main>div:not(:first-child)>a,.lp-footer-main>div:not(:first-child)>a::after,.lp-footer-contact-link small,.lp-footer-bottom>a,.lp-footer-bottom>a svg{transition:none}.lp-footer-bottom>a:hover{transform:none}}
 
@@ -217,3 +220,86 @@
 @keyframes lp-whatsapp-enter{to{opacity:1;transform:translateY(0)}}
 @media(max-width:540px){.lp-whatsapp-float{right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:52px;height:52px}.lp-whatsapp-mark{width:21px;height:21px}}
 @media(prefers-reduced-motion:reduce){.lp-whatsapp-float,.lp-whatsapp-mark{animation:none;opacity:1;transform:none;transition:none}.lp-whatsapp-float:hover,.lp-whatsapp-float:active,.lp-whatsapp-float:hover .lp-whatsapp-mark{transform:none}}
+
+/* Keep the open mobile navigation inside the viewport and scroll its contents. */
+@media(max-width:1050px){
+  .lp-nav{
+    position:fixed;
+    top:84px;
+    right:0;
+    bottom:0;
+    left:0;
+    width:100%;
+    max-width:none;
+    max-height:none;
+    justify-content:flex-start;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:12px 4.5vw calc(18px + env(safe-area-inset-bottom,0px));
+  }
+  .lp-nav>a{padding:8px 4px;font-size:16px}
+}
+
+/* Keep all four mobile menu actions in one compact row. */
+@media(max-width:1050px){
+  .lp-mobile-actions{
+    flex-direction:row;
+    flex-wrap:nowrap;
+    align-items:center;
+    gap:7px;
+    min-width:0;
+    padding-top:14px;
+  }
+  .lp-mobile-contact{
+    flex:none;
+    align-items:center;
+    gap:6px;
+  }
+  .lp-mobile-contact>a{
+    width:38px;
+    height:38px;
+  }
+  .lp-mobile-auth{
+    flex:1;
+    min-width:0;
+    gap:7px;
+  }
+  .lp-mobile-auth::before{
+    width:1px;
+    height:24px;
+    flex:none;
+    margin-right:1px;
+    background:#ffffff35;
+    content:'';
+  }
+  .lp-mobile-auth>.lp-login{
+    flex:none;
+    min-height:42px;
+    padding:0 7px;
+    white-space:nowrap;
+    font-size:14px;
+  }
+  .lp-mobile-auth .lp-button.gold{
+    flex:0 1 auto;
+    width:auto;
+    min-width:0;
+    min-height:42px;
+    padding:0 9px;
+    gap:4px;
+    white-space:nowrap;
+    font-size:13px;
+  }
+  .lp-mobile-auth>.lp-login{font-size:15px}
+  .lp-mobile-auth .lp-button.gold svg{flex:none;width:12px;height:12px}
+}
+@media(max-width:360px){
+  .lp-mobile-actions{gap:5px}
+  .lp-mobile-contact{gap:5px}
+  .lp-mobile-contact>a{width:34px;height:34px}
+  .lp-mobile-contact>a svg{width:16px;height:16px}
+  .lp-mobile-auth{gap:5px}
+  .lp-mobile-auth::before{height:22px;margin-right:0}
+  .lp-mobile-auth>.lp-login{min-height:40px;padding-inline:5px;font-size:14px}
+  .lp-mobile-auth .lp-button.gold{min-height:42px;padding-inline:7px;gap:3px;font-size:12px}
+}
