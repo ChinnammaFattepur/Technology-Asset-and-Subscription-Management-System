@@ -4,6 +4,6 @@
     "src/app.js": { "maxDuration": 60 }
   },
   "crons": [
-    { "path": "/api/internal/cron/document-storage-cleanup", "schedule": "0 * * * *" }
+    { "path": "/api/internal/cron/document-storage-cleanup", "schedule": "0 0 * * *" }
   ]
 }
