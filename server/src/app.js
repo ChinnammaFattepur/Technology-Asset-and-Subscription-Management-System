@@ -30,12 +30,20 @@ const app = express();
 app.use(helmet());
 
 const allowedOrigins = configuredClientOrigins();
+const corsOptions = {
+  origin(origin, callback) { callback(null, !origin || allowedOrigins.has(origin)); },
+  methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+};
 
+// Handle browser preflights before origin rejection, rate limiting, database
+// readiness checks, authentication, and API routes.
+app.options('*', cors(corsOptions));
+app.use(cors(corsOptions));
 app.use((req, res, next) => {
   if (!isAllowedClientOrigin(req.get('origin'), allowedOrigins)) return res.status(403).json({ message: 'Origin not allowed.' });
   next();
 });
-app.use(cors({ origin(origin, callback) { callback(null, !origin || allowedOrigins.has(origin)); } }));
 
 app.use(express.json({ limit: '1mb' }));
 morgan.token('safe-url', req => req.path);

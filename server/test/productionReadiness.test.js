@@ -49,12 +49,89 @@ test('database connector validates before connect, coalesces and checks actual d
 });
 
 test('CORS permits only configured exact origins in production and local origins in development', () => {
-  const production = configuredClientOrigins({ NODE_ENV: 'production', CLIENT_URL: 'https://app.example.invalid,https://preview.example.invalid' });
+  const production = configuredClientOrigins({ NODE_ENV: 'production', CLIENT_URL: 'https://primepro-web.vercel.app,https://preview.example.invalid' });
+  assert.equal(production.has('https://primepro-web.vercel.app'), true);
   assert.equal(isAllowedClientOrigin('https://preview.example.invalid', production), true);
   assert.equal(isAllowedClientOrigin('https://unknown.example.invalid', production), false);
   assert.equal(isAllowedClientOrigin('http://localhost:5173', production), false);
+  assert.throws(() => configuredClientOrigins({ NODE_ENV: 'production', CLIENT_URL: 'https://primepro-web.vercel.app/path' }), /exact origins/);
   const development = configuredClientOrigins({ NODE_ENV: 'development' });
   assert.equal(isAllowedClientOrigin('http://localhost:5173', development), true);
+});
+
+test('production OPTIONS preflight returns CORS headers before API middleware', async () => {
+  const testEnvironment = ['NODE_ENV', 'CLIENT_URL', 'MONGO_URI', 'JWT_SECRET', 'DOCUMENT_STORAGE_PROVIDER', 'CRON_SECRET', 'BLOB_STORE_ID', 'VERCEL'];
+  const previous = Object.fromEntries(testEnvironment.map(name => [name, process.env[name]]));
+  process.env.NODE_ENV = 'production';
+  process.env.CLIENT_URL = 'https://primepro-web.vercel.app';
+  process.env.MONGO_URI = 'mongodb://localhost/primepro';
+  process.env.JWT_SECRET = 'test-secret-'.repeat(4);
+  process.env.DOCUMENT_STORAGE_PROVIDER = 'vercel-blob';
+  process.env.CRON_SECRET = 'test-cron-secret-'.repeat(3);
+  process.env.BLOB_STORE_ID = 'test-store';
+  process.env.VERCEL = '1';
+  try {
+    const { default: app } = await import(`../src/app.js?cors-test=${Date.now()}`);
+    const server = app.listen(0);
+    try {
+      const address = server.address();
+      const response = await fetch(`http://127.0.0.1:${address.port}/api/auth/login`, {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'https://primepro-web.vercel.app',
+          'Access-Control-Request-Method': 'POST',
+          'Access-Control-Request-Headers': 'content-type,authorization'
+        }
+      });
+      assert.equal(response.status, 204);
+      assert.equal(response.headers.get('access-control-allow-origin'), 'https://primepro-web.vercel.app');
+      assert.match(response.headers.get('access-control-allow-methods'), /POST/);
+      assert.match(response.headers.get('access-control-allow-headers'), /Content-Type/i);
+      assert.match(response.headers.get('access-control-allow-headers'), /Authorization/i);
+    } finally {
+      await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    }
+  } finally {
+    for (const name of testEnvironment) {
+      if (previous[name] === undefined) delete process.env[name]; else process.env[name] = previous[name];
+    }
+  }
+});
+
+test('production OPTIONS preflight rejects unauthorized origins', async () => {
+  const testEnvironment = ['NODE_ENV', 'CLIENT_URL', 'MONGO_URI', 'JWT_SECRET', 'DOCUMENT_STORAGE_PROVIDER', 'CRON_SECRET', 'BLOB_STORE_ID', 'VERCEL'];
+  const previous = Object.fromEntries(testEnvironment.map(name => [name, process.env[name]]));
+  process.env.NODE_ENV = 'production';
+  process.env.CLIENT_URL = 'https://primepro-web.vercel.app';
+  process.env.MONGO_URI = 'mongodb://localhost/primepro';
+  process.env.JWT_SECRET = 'test-secret-'.repeat(4);
+  process.env.DOCUMENT_STORAGE_PROVIDER = 'vercel-blob';
+  process.env.CRON_SECRET = 'test-cron-secret-'.repeat(3);
+  process.env.BLOB_STORE_ID = 'test-store';
+  process.env.VERCEL = '1';
+  try {
+    const { default: app } = await import(`../src/app.js?cors-unauthorized-test=${Date.now()}`);
+    const server = app.listen(0);
+    try {
+      const address = server.address();
+      const response = await fetch(`http://127.0.0.1:${address.port}/api/auth/login`, {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'https://unauthorized.example.com',
+          'Access-Control-Request-Method': 'POST',
+          'Access-Control-Request-Headers': 'content-type,authorization'
+        }
+      });
+      assert.equal(response.status, 403);
+      assert.equal(response.headers.has('access-control-allow-origin'), false);
+    } finally {
+      await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    }
+  } finally {
+    for (const name of testEnvironment) {
+      if (previous[name] === undefined) delete process.env[name]; else process.env[name] = previous[name];
+    }
+  }
 });
 
 test('public registration defaults off in production and only enables explicitly', () => {

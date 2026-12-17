@@ -1,4 +1,5 @@
 const LOCAL_ORIGINS = new Set(['http://localhost:5173', 'http://127.0.0.1:5173', 'http://[::1]:5173']);
+const PRODUCTION_FRONTEND_ORIGIN = 'https://primepro-web.vercel.app';
 
 export function configuredClientOrigins(env = process.env) {
   const configured = (env.CLIENT_URL || (env.NODE_ENV === 'production' ? '' : 'http://localhost:5173'))
@@ -11,7 +12,10 @@ export function configuredClientOrigins(env = process.env) {
       throw new Error('CLIENT_URL entries must be exact origins without paths or credentials.');
     }
   }
-  return new Set([...configured, ...(env.NODE_ENV === 'production' ? [] : LOCAL_ORIGINS)]);
+  return new Set([
+    ...configured,
+    ...(env.NODE_ENV === 'production' ? [PRODUCTION_FRONTEND_ORIGIN] : LOCAL_ORIGINS)
+  ]);
 }
 
 export function isAllowedClientOrigin(origin, allowedOrigins) {
