@@ -416,7 +416,7 @@ export async function exportPaymentsCsv(req,res,next){
       headers.map(esc).join(','),
       ...rows.map(r=>[
         r.paymentId,
-        r.invoiceNumber||'—',
+        r.invoiceNumber||'â€”',
         r.relatedServiceName||r.relatedPurchaseCode||'Standalone',
         r.provider,
         r.department,
@@ -495,8 +495,8 @@ export async function createPayment(req,res,next){
           return {
             status:400,
             body:{
-              message:`Payment amount cannot exceed invoice outstanding balance (₹${linkedInvoice.outstandingBalance.toLocaleString('en-IN')}).`,
-              errors:{paymentAmount:`Cannot exceed ₹${linkedInvoice.outstandingBalance.toLocaleString('en-IN')}.`}
+              message:`Payment amount cannot exceed invoice outstanding balance (â‚¹${linkedInvoice.outstandingBalance.toLocaleString('en-IN')}).`,
+              errors:{paymentAmount:`Cannot exceed â‚¹${linkedInvoice.outstandingBalance.toLocaleString('en-IN')}.`}
             }
           };
         }
@@ -522,7 +522,7 @@ export async function createPayment(req,res,next){
         if(!['Approved','Processing','Completed'].includes(pr.status)){
           return {status:400,body:{message:'Payments can only be linked to Approved, Processing, or Completed purchase requests.'}};
         }
-        relatedPurchaseCode=`${pr.requestId} – ${pr.title}`;
+        relatedPurchaseCode=`${pr.requestId} â€“ ${pr.title}`;
       }
 
       const startOfToday=computeStartOfToday();
@@ -584,7 +584,7 @@ export async function createPayment(req,res,next){
         roles:['Super Admin','Manager'],
         excludeUserId:req.user._id,
         title:`Payment Scheduled: ${created.paymentId}`,
-        message:`${req.user.name} created payment ${created.paymentId} for ${created.provider} (₹${created.paymentAmount.toLocaleString('en-IN')}).`,
+        message:`${req.user.name} created payment ${created.paymentId} for ${created.provider} (â‚¹${created.paymentAmount.toLocaleString('en-IN')}).`,
         type:'info'
       },session);
 
@@ -620,7 +620,7 @@ export async function confirmPayment(req,res,next){
       if(confirmAmt>payment.outstandingBalance){
         return {
           status:400,
-          body:{message:`Confirmation amount cannot exceed outstanding payment balance (₹${payment.outstandingBalance.toLocaleString('en-IN')}).`}
+          body:{message:`Confirmation amount cannot exceed outstanding payment balance (â‚¹${payment.outstandingBalance.toLocaleString('en-IN')}).`}
         };
       }
 
@@ -646,7 +646,7 @@ export async function confirmPayment(req,res,next){
           if(confirmAmt>linkedInvoice.outstandingBalance){
             return {
               status:400,
-              body:{message:`Confirmation amount exceeds linked invoice remaining balance (₹${linkedInvoice.outstandingBalance.toLocaleString('en-IN')}).`}
+              body:{message:`Confirmation amount exceeds linked invoice remaining balance (â‚¹${linkedInvoice.outstandingBalance.toLocaleString('en-IN')}).`}
             };
           }
         }
@@ -669,7 +669,7 @@ export async function confirmPayment(req,res,next){
           confirmedByName:req.user.name,
           confirmedAt:now
         },
-        {new:true,session:session||undefined}
+        {returnDocument:'after',session:session||undefined}
       );
 
       if(!updatedPayment){
@@ -711,7 +711,7 @@ export async function confirmPayment(req,res,next){
       await createInAppNotifications({
         userIds:[updatedPayment.recordedBy],
         title:`${nextStatus==='Paid'?'Payment Confirmed':'Partial Payment Recorded'}: ${updatedPayment.paymentId}`,
-        message:`${req.user.name} confirmed ₹${confirmAmt.toLocaleString('en-IN')} for ${updatedPayment.provider}. Remaining balance: ₹${nextOutstanding.toLocaleString('en-IN')}.`,
+        message:`${req.user.name} confirmed â‚¹${confirmAmt.toLocaleString('en-IN')} for ${updatedPayment.provider}. Remaining balance: â‚¹${nextOutstanding.toLocaleString('en-IN')}.`,
         type:'success'
       },session);
 
@@ -771,7 +771,7 @@ export async function updatePaymentStatus(req,res,next){
       const updated=await Payment.findOneAndUpdate(
         {_id:payment._id,status:payment.status},
         updateFields,
-        {new:true,session:session||undefined}
+        {returnDocument:'after',session:session||undefined}
       );
       if(!updated) return {status:409,body:{message:'Payment state changed concurrently.'}};
 
@@ -967,7 +967,7 @@ export async function createInvoice(req,res,next){
       if(!['Approved','Processing','Completed'].includes(pr.status)){
         return res.status(400).json({message:'Invoices can only link to Approved, Processing, or Completed purchase requests.'});
       }
-      relatedPurchaseCode=`${pr.requestId} – ${pr.title}`;
+      relatedPurchaseCode=`${pr.requestId} â€“ ${pr.title}`;
     }
 
     if(!payload.providerDetails?.email){
@@ -1040,7 +1040,7 @@ export async function updateInvoice(req,res,next){
     const nextTotal=payload.totalAmount!==undefined?payload.totalAmount:existing.totalAmount;
     if(nextTotal<existing.amountPaid){
       return res.status(400).json({
-        message:`Invoice total cannot be lower than already confirmed paid amount (₹${existing.amountPaid.toLocaleString('en-IN')}).`
+        message:`Invoice total cannot be lower than already confirmed paid amount (â‚¹${existing.amountPaid.toLocaleString('en-IN')}).`
       });
     }
 
@@ -1055,7 +1055,7 @@ export async function updateInvoice(req,res,next){
       payload.status=effectiveDueDate<computeStartOfToday()?'Overdue':'Issued';
     }
 
-    const updated=await Invoice.findByIdAndUpdate(existing._id,payload,{new:true,runValidators:true});
+    const updated=await Invoice.findByIdAndUpdate(existing._id,payload,{returnDocument:'after',runValidators:true});
     res.json(updated);
   }catch(e){
     if(e.name==='CastError'||e.name==='ValidationError') return res.status(400).json({message:e.message});

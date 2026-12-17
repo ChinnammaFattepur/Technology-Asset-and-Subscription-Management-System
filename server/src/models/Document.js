@@ -64,7 +64,10 @@ const documentSchema=new mongoose.Schema({
   internalNotes:{type:String,default:'',trim:true},
   supportingInfo:{type:String,default:'',trim:true},
   fileName:{type:String,required:true,trim:true},
-  storedName:{type:String,required:true,trim:true},
+  storedName:{type:String,default:'',trim:true},
+  storageProvider:{type:String,enum:['local','vercel-blob'],default:'local'},
+  blobPathname:{type:String,default:'',trim:true,select:false},
+  storageStatus:{type:String,enum:['available','cleanup-pending','missing'],default:'available'},
   mimeType:{type:String,required:true,trim:true},
   fileExtension:{type:String,required:true,trim:true},
   fileSize:{type:Number,required:true,min:0},
@@ -84,5 +87,8 @@ documentSchema.index({category:1,status:1});
 documentSchema.index({department:1,provider:1});
 documentSchema.index({expiryDate:1,status:1});
 documentSchema.index({uploadedBy:1});
+function hideStorageDetails(_doc,ret){for(const key of ['storedName','blobPathname','blobUrl','storageProvider','storageStatus','BLOB_READ_WRITE_TOKEN','token','storageToken'])delete ret[key];return ret;}
+documentSchema.set('toJSON',{transform:hideStorageDetails});
+documentSchema.set('toObject',{transform:hideStorageDetails});
 
 export default mongoose.model('Document',documentSchema);

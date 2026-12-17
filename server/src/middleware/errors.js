@@ -1,8 +1,9 @@
-export function notFound(req,res,next){res.status(404);next(new Error(`Route not found: ${req.originalUrl}`));}
+export function notFound(req,res,next){res.status(404);next(new Error(`Route not found: ${req.path}`));}
 
 function redactDiagnostic(value){
  return String(value||'')
   .replace(/mongodb(?:\+srv)?:\/\/[^\s"'<>]+/gi,'[REDACTED_MONGODB_URI]')
+  .replace(/https?:\/\/[^\s"'<>]*\.(?:private|public)\.blob\.vercel-storage\.com[^\s"'<>]*/gi,'[REDACTED_BLOB_URL]')
   .replace(/\bBearer\s+[A-Za-z0-9._~+\/-]+=*/gi,'Bearer [REDACTED]')
   .replace(/\b(password|passwd|token|secret|authorization|credential)\s*([=:])\s*[^\s,;]+/gi,'$1$2[REDACTED]');
 }

@@ -48,6 +48,7 @@ PrimePro-MERN/
 
 # Private uploaded documents
 /server/private-documents/
+/server/migration-reports/
 
 # Final local screenshots
 /final-1366x768.png

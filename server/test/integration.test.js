@@ -4,7 +4,6 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
@@ -25,8 +24,10 @@ import Service from '../src/models/Service.js';
 import User from '../src/models/User.js';
 import { connectIsolatedTestDB, validateTestMongoUri } from '../src/config/testDb.js';
 
-dotenv.config({ path: '.env.test', quiet: true });
 process.env.NODE_ENV = 'test';
+// Integration tests are deliberately pinned to a local isolated database; any
+// MONGO_TEST_URI in a developer's ignored .env.test is not used by this suite.
+process.env.MONGO_TEST_URI = 'mongodb://127.0.0.1:27017/primepro_test?retryWrites=false';
 process.env.JWT_SECRET = randomUUID() + randomUUID();
 process.env.JWT_EXPIRES_IN = '15m';
 const documentStorageDir = path.join(os.tmpdir(), `primepro-phase15-documents-${randomUUID()}`);
@@ -795,13 +796,24 @@ describe('PrimePro isolated API integration', () => {
     testDocumentIds.push(uploaded.data._id);
     assert.equal(String(uploaded.data.relatedService), String(service.data._id));
     assert.equal(uploaded.data.department, phase15Actors.departmentAName);
+    for (const key of ['storedName', 'blobPathname', 'blobUrl', 'storageProvider', 'storageStatus', 'storageToken', 'BLOB_READ_WRITE_TOKEN']) assert.equal(Object.hasOwn(uploaded.data, key), false, `upload response must not expose ${key}`);
+    const listedDocument = await request(`/documents?search=${encodeURIComponent(name)}`, { token: employeeToken });
+    assert.equal(listedDocument.status, 200);
+    for (const key of ['storedName', 'blobPathname', 'blobUrl', 'storageProvider', 'storageStatus']) assert.equal(Object.hasOwn(listedDocument.data.items[0], key), false, `lean list response must not expose ${key}`);
+    const complianceDocuments = await request(`/documents/compliance?provider=${encodeURIComponent(providerName)}`, { token: employeeToken });
+    assert.equal(complianceDocuments.status, 200);
+    for (const key of ['storedName', 'blobPathname', 'blobUrl', 'storageProvider', 'storageStatus']) assert.equal(Object.hasOwn(complianceDocuments.data.items[0], key), false, `lean compliance response must not expose ${key}`);
+    const detailResponse = await request(`/documents/${uploaded.data._id}`, { token: employeeToken });
+    assert.equal(detailResponse.status, 200);
+    for (const key of ['storedName', 'blobPathname', 'blobUrl', 'storageProvider', 'storageStatus']) assert.equal(Object.hasOwn(detailResponse.data, key), false, `lean detail response must not expose ${key}`);
     const forgedDocumentFilter = await request(`/documents?search=${encodeURIComponent(name)}&department=${encodeURIComponent(phase15Actors.departmentBName)}`, { token: managerToken });
     assert.equal(forgedDocumentFilter.status, 200);
     assert.equal(forgedDocumentFilter.data.total, 0, 'document list filters cannot replace manager scope');
     const scopedOptions = await request('/documents/options', { token: managerToken });
     assert.equal(scopedOptions.status, 200);
     assert.deepEqual(scopedOptions.data.departments, [phase15Actors.departmentAName]);
-    const filePath = path.join(documentStorageDir, uploaded.data.storedName);
+    const originalDocument = await Document.findById(uploaded.data._id).select('storedName').lean();
+    const filePath = path.join(documentStorageDir, originalDocument.storedName);
 
     assert.equal((await request(`/documents/${uploaded.data._id}`, { token: otherEmployeeToken })).status, 403);
     assert.equal((await requestRaw(`/documents/${uploaded.data._id}/download`)).status, 401);
@@ -833,10 +845,14 @@ describe('PrimePro isolated API integration', () => {
     const documentReport = await request(`/reports/documents?range=this-month&provider=${encodeURIComponent(providerName)}&department=${encodeURIComponent(phase15Actors.departmentAName)}`, { token: adminToken });
     assert.equal(documentReport.status, 200);
     assert.equal(documentReport.data.data.kpis.total, 1);
+    const replacedDocument = await Document.findById(uploaded.data._id).select('storedName').lean();
+    const replacedFilePath = path.join(documentStorageDir, replacedDocument.storedName);
+    assert.equal(await fs.access(replacedFilePath).then(() => true, () => false), true);
+    assert.equal(Object.hasOwn(replaced.data, 'storedName'), false);
     const deleteResult = await request(`/documents/${uploaded.data._id}`, { method: 'DELETE', token: adminToken });
     assert.equal(deleteResult.status, 200);
     assert.equal(await Document.exists({ _id: uploaded.data._id }), null);
-    assert.equal(await fs.access(path.join(documentStorageDir, replaced.data.storedName)).then(() => true, () => false), false);
+    assert.equal(await fs.access(replacedFilePath).then(() => true, () => false), false);
   });
 
   it('validates purchase fields and enforces cancellation ownership and eligibility', async () => {

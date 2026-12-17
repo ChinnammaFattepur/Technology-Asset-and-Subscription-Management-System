@@ -235,7 +235,7 @@ export async function updateRenewal(req,res,next){
       updates.notes=String(req.body.notes).trim();
     }
 
-    const updated=await Service.findByIdAndUpdate(req.params.id,updates,{new:true,runValidators:true})
+    const updated=await Service.findByIdAndUpdate(req.params.id,updates,{returnDocument:'after',runValidators:true})
       .populate('owner','name email role');
     res.json(updated);
   }catch(e){

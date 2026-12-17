@@ -246,7 +246,7 @@ export async function createPurchase(req,res,next){
         await createInAppNotifications({
           userIds:[req.user._id],
           title:`Purchase Request Submitted: ${doc.requestId}`,
-          message:`Your purchase request "${doc.title}" (₹${doc.estimatedAmount.toLocaleString('en-IN')}) has been submitted for approval.`,
+          message:`Your purchase request "${doc.title}" (â‚¹${doc.estimatedAmount.toLocaleString('en-IN')}) has been submitted for approval.`,
           type:'info'
         },session);
 
@@ -255,7 +255,7 @@ export async function createPurchase(req,res,next){
             roles:[currentApproverRole],
             excludeUserId:req.user._id,
             title:`Approval Assigned: ${doc.requestId}`,
-            message:`${req.user.name} submitted "${doc.title}" (₹${doc.estimatedAmount.toLocaleString('en-IN')}) for ${currentApproverRole} review.`,
+            message:`${req.user.name} submitted "${doc.title}" (â‚¹${doc.estimatedAmount.toLocaleString('en-IN')}) for ${currentApproverRole} review.`,
             type:'approval'
           },session);
         }
@@ -295,7 +295,7 @@ export async function updatePurchase(req,res,next){
     const updated=await PurchaseRequest.findByIdAndUpdate(
       existing._id,
       payload,
-      {new:true,runValidators:true}
+      {returnDocument:'after',runValidators:true}
     ).populate('requestedBy','name email role department');
 
     res.json(updated);
@@ -371,7 +371,7 @@ export async function submitPurchase(req,res,next){
           requestDate:now,
           dueBy
         },
-        {new:true,session:session||undefined}
+        {returnDocument:'after',session:session||undefined}
       ).populate('requestedBy','name email role department');
 
       if(!doc) throw new Error('Purchase request state changed concurrently');
@@ -391,7 +391,7 @@ export async function submitPurchase(req,res,next){
       await createInAppNotifications({
         userIds:[requesterId],
         title:`Purchase Request Submitted: ${doc.requestId}`,
-        message:`Your purchase request "${doc.title}" (₹${doc.estimatedAmount.toLocaleString('en-IN')}) has been submitted for approval.`,
+        message:`Your purchase request "${doc.title}" (â‚¹${doc.estimatedAmount.toLocaleString('en-IN')}) has been submitted for approval.`,
         type:'info'
       },session);
 
@@ -400,7 +400,7 @@ export async function submitPurchase(req,res,next){
           roles:[firstRole],
           excludeUserId:requesterId,
           title:`Approval Assigned: ${doc.requestId}`,
-          message:`${doc.requestedByName} submitted "${doc.title}" (₹${doc.estimatedAmount.toLocaleString('en-IN')}) for ${firstRole} approval.`,
+          message:`${doc.requestedByName} submitted "${doc.title}" (â‚¹${doc.estimatedAmount.toLocaleString('en-IN')}) for ${firstRole} approval.`,
           type:'approval'
         },session);
       }
@@ -435,7 +435,7 @@ export async function cancelPurchase(req,res,next){
       const doc=await PurchaseRequest.findByIdAndUpdate(
         existing._id,
         {status:'Cancelled',currentApproverRole:null},
-        {new:true,session:session||undefined}
+        {returnDocument:'after',session:session||undefined}
       ).populate('requestedBy','name email role department');
 
       await ApprovalHistory.create([{
@@ -485,7 +485,7 @@ export async function fulfillPurchase(req,res,next){
       const doc=await PurchaseRequest.findOneAndUpdate(
         {_id:existing._id,status:existing.status},
         updateFields,
-        {new:true,session:session||undefined}
+        {returnDocument:'after',session:session||undefined}
       ).populate('requestedBy','name email role department');
 
       if(!doc) throw new Error('Purchase request state changed concurrently');

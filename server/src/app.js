@@ -1,4 +1,82 @@
-import express from 'express';import cors from 'cors';import helmet from 'helmet';import morgan from 'morgan';import rateLimit from 'express-rate-limit';
-import authRoutes from './routes/authRoutes.js';import serviceRoutes from './routes/serviceRoutes.js';import dashboardRoutes from './routes/dashboardRoutes.js';import renewalRoutes from './routes/renewalRoutes.js';import purchaseRoutes from './routes/purchaseRoutes.js';import approvalRoutes from './routes/approvalRoutes.js';import paymentRoutes from './routes/paymentRoutes.js';import documentRoutes from './routes/documentRoutes.js';import reportRoutes from './routes/reportRoutes.js';import providerRoutes from './routes/providerRoutes.js';import categoryRoutes from './routes/categoryRoutes.js';import userRoutes from './routes/userRoutes.js';import auditRoutes from './routes/auditRoutes.js';import notificationRoutes from './routes/notificationRoutes.js';import {notFound,errorHandler} from './middleware/errors.js';
-const app=express();app.use(helmet());const allowedOrigins=(process.env.CLIENT_URL||'http://localhost:5173').split(',').map(origin=>origin.trim()).filter(Boolean);app.use(cors({origin(origin,callback){if(!origin||allowedOrigins.includes(origin)){return callback(null,true)}try{const {hostname}=new URL(origin);if(['localhost','127.0.0.1','[::1]'].includes(hostname)){return callback(null,true)}}catch{}return callback(new Error('Origin not allowed by CORS'))}}));app.use(express.json({limit:'1mb'}));app.use(morgan('dev'));app.use('/api',rateLimit({windowMs:15*60*1000,max:Number(process.env.API_RATE_LIMIT_MAX)||500}));
-app.get('/api/health',(req,res)=>res.json({status:'ok',service:'PrimePro API'}));app.use('/api/auth',authRoutes);app.use('/api/services',serviceRoutes);app.use('/api/dashboard',dashboardRoutes);app.use('/api/renewals',renewalRoutes);app.use('/api/purchases',purchaseRoutes);app.use('/api/approvals',approvalRoutes);app.use('/api/payments',paymentRoutes);app.use('/api/documents',documentRoutes);app.use('/api/reports',reportRoutes);app.use('/api/providers',providerRoutes);app.use('/api/categories',categoryRoutes);app.use('/api/users',userRoutes);app.use('/api/audit-logs',auditRoutes);app.use('/api/notifications',notificationRoutes);app.use(notFound);app.use(errorHandler);export default app;
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import rateLimit from 'express-rate-limit';
+import authRoutes from './routes/authRoutes.js';
+import serviceRoutes from './routes/serviceRoutes.js';
+import dashboardRoutes from './routes/dashboardRoutes.js';
+import renewalRoutes from './routes/renewalRoutes.js';
+import purchaseRoutes from './routes/purchaseRoutes.js';
+import approvalRoutes from './routes/approvalRoutes.js';
+import paymentRoutes from './routes/paymentRoutes.js';
+import documentRoutes from './routes/documentRoutes.js';
+import reportRoutes from './routes/reportRoutes.js';
+import providerRoutes from './routes/providerRoutes.js';
+import categoryRoutes from './routes/categoryRoutes.js';
+import userRoutes from './routes/userRoutes.js';
+import auditRoutes from './routes/auditRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
+import { notFound, errorHandler } from './middleware/errors.js';
+import { ensureDatabase } from './middleware/ensureDatabase.js';
+import { configuredClientOrigins, isAllowedClientOrigin } from './config/cors.js';
+import { assertProductionEnvironment } from './config/productionConfig.js';
+import mongoose from 'mongoose';
+import internalCronRoutes from './routes/internalCronRoutes.js';
+
+assertProductionEnvironment();
+
+const app = express();
+app.use(helmet());
+
+const allowedOrigins = configuredClientOrigins();
+
+app.use((req, res, next) => {
+  if (!isAllowedClientOrigin(req.get('origin'), allowedOrigins)) return res.status(403).json({ message: 'Origin not allowed.' });
+  next();
+});
+app.use(cors({ origin(origin, callback) { callback(null, !origin || allowedOrigins.has(origin)); } }));
+
+app.use(express.json({ limit: '1mb' }));
+morgan.token('safe-url', req => req.path);
+app.use(morgan(':method :safe-url :status :response-time ms'));
+app.use('/api', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: Number(process.env.API_RATE_LIMIT_MAX) || 500
+}));
+
+// Keep health checks useful during a database outage. Every other API request
+// waits for MongoDB before reaching a route that may read or write data.
+app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'PrimePro API' }));
+app.get('/api/ready', ensureDatabase, async (_req, res) => {
+  try {
+    const expected = process.env.NODE_ENV === 'test' ? 'primepro_test' : process.env.NODE_ENV === 'production' ? (process.env.VERCEL_ENV === 'preview' ? process.env.PRIMEPRO_PREVIEW_DATABASE : 'primepro') : null;
+    if ((expected && mongoose.connection.name !== expected) || mongoose.connection.readyState !== 1) {
+      return res.status(503).json({ status: 'not_ready' });
+    }
+    await mongoose.connection.db.admin().command({ ping: 1 });
+    return res.json({ status: 'ready' });
+  } catch {
+    return res.status(503).json({ status: 'not_ready' });
+  }
+});
+app.use('/api/internal/cron', internalCronRoutes);
+app.use('/api', ensureDatabase);
+app.use('/api/auth', authRoutes);
+app.use('/api/services', serviceRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/renewals', renewalRoutes);
+app.use('/api/purchases', purchaseRoutes);
+app.use('/api/approvals', approvalRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/documents', documentRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/providers', providerRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/audit-logs', auditRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;

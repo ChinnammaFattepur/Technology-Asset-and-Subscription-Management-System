@@ -76,7 +76,7 @@ async function upsert(Model, selector, values) {
     return current;
   }
   assertTestDB();
-  const updated = await Model.findOneAndUpdate(selector, { $set: values }, { new: true, runValidators: true });
+  const updated = await Model.findOneAndUpdate(selector, { $set: values }, { returnDocument:'after', runValidators: true });
   tally(collection, 'updated');
   return updated;
 }
@@ -145,7 +145,7 @@ async function ensureRoots(data, passwordHash, seedPassword) {
       const passwordChanged = !(await bcrypt.compare(seedPassword, existing.password));
       if (fieldsChanged || passwordChanged) {
         assertTestDB();
-        existing = await User.findOneAndUpdate({ _id: existing._id }, { $set: { ...values, ...(passwordChanged ? { password: passwordHash } : {}) } }, { new: true, runValidators: true }).select('+password +tokenVersion').lean();
+        existing = await User.findOneAndUpdate({ _id: existing._id }, { $set: { ...values, ...(passwordChanged ? { password: passwordHash } : {}) } }, { returnDocument:'after', runValidators: true }).select('+password +tokenVersion').lean();
         tally('users', 'updated');
       } else tally('users', 'skipped');
     }

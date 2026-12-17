@@ -87,6 +87,7 @@ export async function runWithOptionalTransaction(work){
       err?.code===20||
       msg.includes('Transaction numbers are only allowed on a replica set')||
       msg.includes('sessions are not supported')||
+      msg.includes('does not support retryable writes')||
       msg.includes('Transaction');
     if(isUnsupportedTx){
       return work(null);

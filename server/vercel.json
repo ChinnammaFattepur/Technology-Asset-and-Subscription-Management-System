@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "src/app.js": { "maxDuration": 60 }
+  },
+  "crons": [
+    { "path": "/api/internal/cron/document-storage-cleanup", "schedule": "0 * * * *" }
+  ]
+}

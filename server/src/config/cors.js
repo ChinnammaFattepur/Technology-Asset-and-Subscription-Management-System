@@ -1,0 +1,19 @@
+const LOCAL_ORIGINS = new Set(['http://localhost:5173', 'http://127.0.0.1:5173', 'http://[::1]:5173']);
+
+export function configuredClientOrigins(env = process.env) {
+  const configured = (env.CLIENT_URL || (env.NODE_ENV === 'production' ? '' : 'http://localhost:5173'))
+    .split(',').map(value => value.trim()).filter(Boolean);
+  if (env.NODE_ENV === 'production' && configured.length === 0) throw new Error('Production requires CLIENT_URL.');
+  for (const value of configured) {
+    let parsed;
+    try { parsed = new URL(value); } catch { throw new Error('CLIENT_URL must contain valid origin URLs.'); }
+    if (!['http:', 'https:'].includes(parsed.protocol) || parsed.origin !== value || parsed.username || parsed.password) {
+      throw new Error('CLIENT_URL entries must be exact origins without paths or credentials.');
+    }
+  }
+  return new Set([...configured, ...(env.NODE_ENV === 'production' ? [] : LOCAL_ORIGINS)]);
+}
+
+export function isAllowedClientOrigin(origin, allowedOrigins) {
+  return !origin || allowedOrigins.has(origin);
+}

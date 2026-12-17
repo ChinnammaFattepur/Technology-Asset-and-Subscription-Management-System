@@ -4,26 +4,23 @@ import ConnectionString from 'mongodb-connection-string-url';
 import { validateTestMongoUri } from '../src/config/testDb.js';
 
 describe('isolated test database URI validation (no connection)', () => {
-  it('accepts the existing SRV URI shape for primepro_test', () => {
-    assert.deepEqual(
-      validateTestMongoUri('mongodb+srv://cluster.example.test/primepro_test?retryWrites=true&w=majority&authSource=admin&replicaSet=atlasExample'),
-      { database: 'primepro_test', host: 'cluster.example.test' }
-    );
+  it('rejects remote Atlas SRV URIs even when they name primepro_test', () => {
+    assert.throws(() => validateTestMongoUri('mongodb+srv://cluster.example.test/primepro_test?retryWrites=true&w=majority&authSource=admin&replicaSet=atlasExample'));
   });
 
   it('accepts a standard single-host MongoDB URI', () => {
     assert.deepEqual(
-      validateTestMongoUri('mongodb://node.example.test:27017/primepro_test'),
-      { database: 'primepro_test', host: 'node.example.test' }
+      validateTestMongoUri('mongodb://127.0.0.1:27017/primepro_test'),
+      { database: 'primepro_test', host: '127.0.0.1' }
     );
   });
 
-  it('accepts a standard multi-host Atlas-style seed list', () => {
-    const uri = 'mongodb://node-00.example.test:27017,node-01.example.test:27017,node-02.example.test:27017/primepro_test?replicaSet=atlasExample&authSource=admin&tls=true&retryWrites=true&w=majority';
+  it('accepts a multi-host loopback seed list', () => {
+    const uri = 'mongodb://127.0.0.1:27017,localhost:27018/primepro_test?authSource=admin&retryWrites=false';
 
     assert.deepEqual(
       validateTestMongoUri(uri),
-      { database: 'primepro_test', host: 'node-00.example.test' }
+      { database: 'primepro_test', host: '127.0.0.1' }
     );
   });
 
@@ -58,7 +55,7 @@ describe('isolated test database URI validation (no connection)', () => {
     }
   });
 
-  it('rejects malformed SRV host lists and SRV ports', () => {
+  it('rejects all SRV host lists and SRV ports for tests', () => {
     assert.throws(() => validateTestMongoUri('mongodb+srv:///primepro_test'));
     assert.throws(() => validateTestMongoUri('mongodb+srv://one.example.test,two.example.test/primepro_test'));
     assert.throws(() => validateTestMongoUri('mongodb+srv://cluster.example.test:27017/primepro_test'));
@@ -81,16 +78,13 @@ describe('isolated test database URI validation (no connection)', () => {
     }
   });
 
-  it('accepts TLS and required retry/write concern options unchanged', () => {
-    const uri = 'mongodb://node-00.example.test:27017,node-01.example.test:27017/primepro_test?replicaSet=atlasExample&authSource=admin&tls=true&retryWrites=true&w=majority';
+  it('preserves retry/write concern options for loopback tests', () => {
+    const uri = 'mongodb://127.0.0.1:27017,localhost:27018/primepro_test?authSource=admin&retryWrites=false';
     const target = validateTestMongoUri(uri);
     const parsed = new ConnectionString(uri);
 
     assert.equal(target.database, 'primepro_test');
-    assert.equal(parsed.searchParams.get('tls'), 'true');
     assert.equal(parsed.searchParams.get('authSource'), 'admin');
-    assert.equal(parsed.searchParams.get('retryWrites'), 'true');
-    assert.equal(parsed.searchParams.get('w'), 'majority');
-    assert.equal(parsed.searchParams.get('replicaSet'), 'atlasExample');
+    assert.equal(parsed.searchParams.get('retryWrites'), 'false');
   });
 });

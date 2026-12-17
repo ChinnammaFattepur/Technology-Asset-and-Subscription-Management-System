@@ -234,7 +234,7 @@ export async function approveRequest(req,res,next){
           approvalStageIndex:stageIdx
         },
         updateFields,
-        {new:true,session:session||undefined}
+        {returnDocument:'after',session:session||undefined}
       ).populate('requestedBy','name email role department');
 
       if(!updated){
@@ -326,7 +326,7 @@ export async function rejectRequest(req,res,next){
           currentApproverRole:null,
           status:'Rejected'
         },
-        {new:true,session:session||undefined}
+        {returnDocument:'after',session:session||undefined}
       ).populate('requestedBy','name email role department');
 
       if(!updated){
@@ -402,7 +402,7 @@ export async function requestChanges(req,res,next){
           currentApproverRole:null,
           status:'Changes Requested'
         },
-        {new:true,session:session||undefined}
+        {returnDocument:'after',session:session||undefined}
       ).populate('requestedBy','name email role department');
 
       if(!updated){
@@ -481,7 +481,7 @@ export async function resubmitRequest(req,res,next){
           submittedAt:now,
           dueBy
         },
-        {new:true,session:session||undefined}
+        {returnDocument:'after',session:session||undefined}
       ).populate('requestedBy','name email role department');
 
       if(!updated){
@@ -547,7 +547,7 @@ export async function updateConfig(req,res,next){
         allowSelfApproval:Boolean(req.body?.allowSelfApproval),
         overdueDays:Math.round(overdueDays)
       },
-      {new:true,upsert:true,runValidators:true}
+      {returnDocument:'after',upsert:true,runValidators:true}
     );
 
     res.json(updated);

@@ -1,8 +1,7 @@
 import axios from 'axios';
+import { resolveApiBaseURL } from './apiConfig.js';
 
-const apiBaseURL=import.meta.env.MODE==='test'
-  ?'http://127.0.0.1:5001/api'
-  :import.meta.env.VITE_API_URL||'http://localhost:5000/api';
+const apiBaseURL=resolveApiBaseURL({mode:import.meta.env.MODE,viteApiUrl:import.meta.env.VITE_API_URL});
 const api=axios.create({baseURL:apiBaseURL});
 let redirectingToLogin=false;
 

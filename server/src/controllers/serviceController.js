@@ -178,7 +178,7 @@ export async function updateService(req,res,next){
       });
     }
 
-    const item=await Service.findByIdAndUpdate(req.params.id,payload,{new:true,runValidators:true});
+    const item=await Service.findByIdAndUpdate(req.params.id,payload,{returnDocument:'after',runValidators:true});
     res.json(item);
   }catch(e){
     if(e.name==='ValidationError'||e.name==='CastError') return res.status(400).json({message:e.message});

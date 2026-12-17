@@ -1,1 +1,42 @@
-{"name":"primepro-server","version":"1.0.0","type":"module","scripts":{"dev":"nodemon src/server.js","dev:test":"node src/testServer.js","start":"node src/server.js","seed:admin":"node src/utils/seedAdmin.js","seed":"node src/seed/seedRunner.js seed","seed:test":"node src/seed/seedRunner.js seed","reset:test-passwords":"node src/seed/resetTestPasswords.js","seed:reset":"node src/seed/seedRunner.js reset","test:integration":"node --test test/integration.test.js","test:browser":"playwright test"},"dependencies":{"bcryptjs":"^2.4.3","cors":"^2.8.5","dotenv":"^16.4.7","express":"^4.21.2","express-rate-limit":"^7.5.0","helmet":"^8.0.0","jsonwebtoken":"^9.0.2","mongodb-connection-string-url":"^3.0.2","mongoose":"^8.9.5","morgan":"^1.10.0"},"devDependencies":{"@playwright/test":"^1.66.0","nodemon":"^3.1.9"}}
+{
+  "name": "primepro-server",
+  "version": "1.0.0",
+  "engines": { "node": "24.x" },
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "dev:test": "node src/testServer.js",
+    "start": "node src/server.js",
+    "seed": "node src/seed/seedRunner.js seed",
+    "seed:test": "node src/seed/seedRunner.js seed",
+    "reset:test-passwords": "node src/seed/resetTestPasswords.js",
+    "seed:reset": "node src/seed/seedRunner.js reset",
+    "test:integration": "node --test test/integration.test.js",
+    "test:browser": "playwright test",
+    "documents:migrate:dry-run": "node src/scripts/migrateLocalDocumentsToBlob.js",
+    "documents:migrate:execute": "node src/scripts/migrateLocalDocumentsToBlob.js --confirm-migration",
+    "documents:cleanup:retry": "node src/scripts/retryDocumentStorageCleanup.js",
+    "test:storage": "node --test test/documentStorage.test.js test/storageSafety.test.js test/documentMigration.test.js",
+    "test:readiness": "node --test test/productionReadiness.test.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb-connection-string-url": "^3.0.2",
+    "mongoose": "9.13.6",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "nodemon": "^3.1.9"
+  },
+  "overrides": {
+    "zod": "4.6.6"
+  }
+}
