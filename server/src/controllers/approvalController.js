@@ -32,6 +32,16 @@ function assertApproverEligibility(reqUser,purchase,config,managerDepartment){
   return null;
 }
 
+function currentPendingStageQuery(role){
+  return {
+    $expr:{$and:[
+      {$gte:['$approvalStageIndex',0]},
+      {$eq:[{$arrayElemAt:['$approvalChain.role','$approvalStageIndex']},role]},
+      {$eq:[{$arrayElemAt:['$approvalChain.status','$approvalStageIndex']},'Pending']}
+    ]}
+  };
+}
+
 export async function getApprovalSummary(req,res,next){
   try{
     const now=new Date();
@@ -40,7 +50,7 @@ export async function getApprovalSummary(req,res,next){
 
     const myApprovalQuery={
       status:'Pending Approval',
-      currentApproverRole:req.user.role
+      ...currentPendingStageQuery(req.user.role)
     };
     if(!config.allowSelfApproval){
       myApprovalQuery.requestedBy={$ne:req.user._id};
@@ -97,9 +107,11 @@ export async function listApprovals(req,res,next){
 
     if(filter==='pending'){
       q.status='Pending Approval';
+      if(req.user.role==='Manager') Object.assign(q,currentPendingStageQuery(req.user.role));
     }else if(filter==='overdue'){
       q.status='Pending Approval';
       q.dueBy={$lt:new Date()};
+      if(req.user.role==='Manager') Object.assign(q,currentPendingStageQuery(req.user.role));
     }else if(filter==='approved'){
       q.status={$in:['Approved','Processing','Completed']};
     }else if(filter==='rejected'){
@@ -110,7 +122,9 @@ export async function listApprovals(req,res,next){
       if(['Manager','Super Admin'].includes(req.user.role)){
         const config=await getApprovalConfig();
         q.status='Pending Approval';
-        q.currentApproverRole=req.user.role;
+        if(req.user.role==='Manager'){
+          Object.assign(q,currentPendingStageQuery(req.user.role));
+        }
         if(!config.allowSelfApproval){
           q.requestedBy={$ne:req.user._id};
         }

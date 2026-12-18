@@ -886,6 +886,52 @@ describe('PrimePro isolated API integration', () => {
     assert.equal((await request(`/purchases/${pending.data._id}/cancel`, { method: 'POST', token: managerToken, body: {} })).status, 403);
   });
 
+  it('scopes My Approvals to each current embedded approval stage and role', async () => {
+    assertTestDatabaseActive();
+    const adminToken = await loginAs(testUserIds[0]);
+    const managerToken = await loginAs(phase15Actors.managerId, phase15Actors.password);
+    const employeeToken = await loginAs(phase15Actors.requesterId, phase15Actors.password);
+    const otherEmployeeToken = await loginAs(phase15Actors.otherId, phase15Actors.password);
+    const viewerToken = await loginAs(testUserIds[3]);
+    const common = {
+      description: 'Approval queue scope test', provider: `P151 Queue ${randomUUID()}`,
+      category: 'Software Licenses', itemName: 'License', quantity: 1, unitPrice: 1000,
+      priority: 'Medium', expectedPurchaseDate: new Date(Date.now() + 86400000 * 10).toISOString().slice(0, 10),
+      businessJustification: 'Verify approval queue access.'
+    };
+    const itTitle = `P151 IT Queue ${randomUUID()}`;
+    const itRequest = await request('/purchases', { method: 'POST', token: employeeToken, body: {
+      ...common, title: itTitle, department: phase15Actors.departmentAName, submitNow: true
+    } });
+    assert.equal(itRequest.status, 201);
+    testPurchaseIds.push(itRequest.data._id); testPurchaseTitles.push(itTitle);
+    const designTitle = `P151 Design Queue ${randomUUID()}`;
+    const designRequest = await request('/purchases', { method: 'POST', token: otherEmployeeToken, body: {
+      ...common, title: designTitle, department: phase15Actors.departmentBName, submitNow: true
+    } });
+    assert.equal(designRequest.status, 201);
+    testPurchaseIds.push(designRequest.data._id); testPurchaseTitles.push(designTitle);
+
+    // The embedded current stage is authoritative even if the denormalized role field is stale.
+    await PurchaseRequest.updateOne({ _id: itRequest.data._id }, { $unset: { currentApproverRole: 1 } });
+    const managerQueue = await request('/approvals?filter=my_approvals', { token: managerToken });
+    assert.equal(managerQueue.status, 200);
+    assert(managerQueue.data.items.some(item => item._id === itRequest.data._id));
+    assert(!managerQueue.data.items.some(item => item._id === designRequest.data._id));
+
+    const ownQueue = await request('/approvals?filter=my_approvals', { token: employeeToken });
+    assert.equal(ownQueue.status, 200);
+    assert(ownQueue.data.items.some(item => item._id === itRequest.data._id));
+    assert(!ownQueue.data.items.some(item => item._id === designRequest.data._id));
+    const adminQueue = await request('/approvals?filter=my_approvals', { token: adminToken });
+    assert.equal(adminQueue.status, 200);
+    assert(adminQueue.data.items.some(item => item._id === itRequest.data._id));
+    assert(adminQueue.data.items.some(item => item._id === designRequest.data._id));
+
+    assert.equal((await request(`/approvals/${itRequest.data._id}/approve`, { method: 'POST', token: viewerToken, body: {} })).status, 403);
+    assert.equal((await request(`/approvals/${itRequest.data._id}/reject`, { method: 'POST', token: viewerToken, body: { comments: 'Read only.' } })).status, 403);
+  });
+
   it('tests configured approval threshold, urgent final approval, and rejection history', async () => {
     assertTestDatabaseActive();
     const adminToken = await loginAs(testUserIds[0]);
