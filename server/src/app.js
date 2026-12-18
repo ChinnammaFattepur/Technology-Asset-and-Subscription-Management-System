@@ -23,6 +23,7 @@ import { configuredClientOrigins, isAllowedClientOrigin } from './config/cors.js
 import { assertProductionEnvironment } from './config/productionConfig.js';
 import mongoose from 'mongoose';
 import internalCronRoutes from './routes/internalCronRoutes.js';
+import databaseDiagnosticRoutes from './routes/databaseDiagnosticRoutes.js';
 
 assertProductionEnvironment();
 
@@ -69,7 +70,15 @@ app.get('/api/ready', ensureDatabase, async (_req, res) => {
   }
 });
 app.use('/api/internal/cron', internalCronRoutes);
+// Diagnostics include connection details; ensure all responses bypass browser and intermediary caches.
+app.use('/api/diagnostics', (_req, res, next) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  next();
+});
 app.use('/api', ensureDatabase);
+app.use('/api/diagnostics', databaseDiagnosticRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/dashboard', dashboardRoutes);

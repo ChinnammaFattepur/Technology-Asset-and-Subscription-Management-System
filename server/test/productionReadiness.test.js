@@ -7,6 +7,50 @@ import { assertProductionEnvironment } from '../src/config/productionConfig.js';
 import { isPublicRegistrationEnabled, register } from '../src/controllers/authController.js';
 import { verifyCronSecret } from '../src/routes/internalCronRoutes.js';
 import { createDocumentStorageCleanupJob } from '../src/services/documentStorageCleanupJobService.js';
+import { createDatabaseDiagnosticHandler } from '../src/controllers/databaseDiagnosticController.js';
+
+test('database diagnostic reports only connection metadata and target collection existence', async () => {
+  const queries = [];
+  const connection = {
+    readyState: 1,
+    name: 'primepro',
+    db: {
+      listCollections(filter, options) {
+        queries.push({ filter, options });
+        return { async hasNext() { return filter.name === 'purchaserequests'; } };
+      }
+    },
+    host: 'sensitive-host.example.invalid'
+  };
+  let payload;
+  const handler = createDatabaseDiagnosticHandler(connection);
+  await handler({}, { json(value) { payload = value; return value; } });
+
+  assert.deepEqual(payload, {
+    connectionStatus: 'connected',
+    connectedDatabaseName: 'primepro',
+    mongoHostStatus: 'connected',
+    collections: { purchaserequests: true, approvalhistories: false }
+  });
+  assert.deepEqual(queries, [
+    { filter: { name: 'purchaserequests' }, options: { nameOnly: true } },
+    { filter: { name: 'approvalhistories' }, options: { nameOnly: true } }
+  ]);
+  assert.equal(JSON.stringify(payload).includes('sensitive-host'), false);
+  assert.deepEqual(Object.keys(payload).sort(), ['collections', 'connectedDatabaseName', 'connectionStatus', 'mongoHostStatus'].sort());
+});
+
+test('database diagnostic reports disconnected state without inspecting or exposing a database', async () => {
+  const connection = { readyState: 0, name: 'stale-db-name', db: null, host: 'sensitive-host.example.invalid' };
+  let payload;
+  await createDatabaseDiagnosticHandler(connection)({}, { json(value) { payload = value; return value; } });
+  assert.deepEqual(payload, {
+    connectionStatus: 'disconnected',
+    connectedDatabaseName: null,
+    mongoHostStatus: 'disconnected',
+    collections: { purchaserequests: null, approvalhistories: null }
+  });
+});
 
 test('production database parsing strictly accepts primepro and unambiguous names', () => {
   assert.equal(resolveProductionDatabaseName('mongodb://localhost/primepro'), 'primepro');
