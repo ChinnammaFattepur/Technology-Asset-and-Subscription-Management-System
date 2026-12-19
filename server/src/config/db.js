@@ -39,17 +39,14 @@ export function createDatabaseConnector({ mongooseClient = mongoose, environment
     if (env.NODE_ENV === 'test') throw new Error('Production MongoDB connection is disabled in test mode.');
     const uri = env.MONGO_URI?.trim();
     if (!uri) throw new Error('MONGO_URI is missing. Configure the server environment.');
-    const preview = env.VERCEL_ENV === 'preview';
     const resolvedDatabase = resolveMongoDatabaseName(uri);
     const isProduction = env.NODE_ENV === 'production';
-    const expectedDatabase = preview ? env.PRIMEPRO_PREVIEW_DATABASE?.trim() : isProduction ? PRODUCTION_DATABASE : resolvedDatabase;
-    if (preview && (!expectedDatabase || [PRODUCTION_DATABASE, TEST_DATABASE].includes(expectedDatabase))) {
-      throw new Error('Preview requires PRIMEPRO_PREVIEW_DATABASE set to a dedicated non-production database name.');
-    }
-    if (!preview && isProduction) resolveProductionDatabaseName(uri);
-    if (!preview && resolvedDatabase === TEST_DATABASE) throw new Error('MONGO_URI cannot target the isolated test database.');
+    const isPreview = env.VERCEL_ENV === 'preview';
+    const expectedDatabase = isPreview || isProduction ? PRODUCTION_DATABASE : resolvedDatabase;
+    if (isProduction || isPreview) resolveProductionDatabaseName(uri);
+    if (resolvedDatabase === TEST_DATABASE) throw new Error('MONGO_URI cannot target the isolated test database.');
     if (resolvedDatabase !== expectedDatabase) {
-      throw new Error(preview ? 'MONGO_URI must target PRIMEPRO_PREVIEW_DATABASE.' : 'MONGO_URI must target the primepro database.');
+      throw new Error('MONGO_URI must target the primepro database.');
     }
 
     if (mongooseClient.connection.readyState === 1) {

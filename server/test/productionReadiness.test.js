@@ -60,15 +60,21 @@ test('production database parsing strictly accepts primepro and unambiguous name
   }
 });
 
-test('production configuration requires secrets, exact DB and private Blob', () => {
+test('production and Preview configuration require primepro, secrets and private Blob', () => {
   const env = { NODE_ENV: 'production', MONGO_URI: 'mongodb://localhost/primepro', JWT_SECRET: 'x'.repeat(48), CLIENT_URL: 'https://primepro.example.invalid', DOCUMENT_STORAGE_PROVIDER: 'vercel-blob', CRON_SECRET: 'c'.repeat(48), BLOB_STORE_ID: 'store', VERCEL: '1' };
   assert.equal(assertProductionEnvironment(env), true);
+  assert.equal(assertProductionEnvironment({ ...env, VERCEL_ENV: 'production' }), true);
   assert.throws(() => assertProductionEnvironment({ ...env, MONGO_URI: undefined }), /MONGO_URI/);
+  assert.throws(() => assertProductionEnvironment({ ...env, MONGO_URI: 'mongodb://localhost/primepro_test' }), /primepro database/);
   assert.throws(() => assertProductionEnvironment({ ...env, JWT_SECRET: 'short' }), /JWT_SECRET/);
+  assert.throws(() => assertProductionEnvironment({ ...env, CLIENT_URL: '' }), /CLIENT_URL/);
+  assert.throws(() => assertProductionEnvironment({ ...env, DOCUMENT_STORAGE_PROVIDER: 'local' }), /DOCUMENT_STORAGE_PROVIDER/);
+  assert.throws(() => assertProductionEnvironment({ ...env, CRON_SECRET: 'short' }), /CRON_SECRET/);
   assert.throws(() => assertProductionEnvironment({ ...env, BLOB_STORE_ID: '', VERCEL: undefined }), /Blob/);
-  const preview = { ...env, VERCEL_ENV: 'preview', PRIMEPRO_PREVIEW_DATABASE: 'primepro_preview', MONGO_URI: 'mongodb://localhost/primepro_preview' };
+  const preview = { ...env, VERCEL_ENV: 'preview', MONGO_URI: 'mongodb://localhost/primepro' };
   assert.equal(assertProductionEnvironment(preview), true);
-  assert.throws(() => assertProductionEnvironment({ ...preview, PRIMEPRO_PREVIEW_DATABASE: 'primepro', MONGO_URI: 'mongodb://localhost/primepro' }), /Preview MONGO_URI/);
+  assert.throws(() => assertProductionEnvironment({ ...preview, MONGO_URI: 'mongodb://localhost/primepro_test' }), /primepro database/);
+  assert.throws(() => assertProductionEnvironment({ ...preview, MONGO_URI: 'mongodb://localhost/other' }), /primepro database/);
 });
 
 test('test MongoDB URIs are isolated to local primepro_test and reject Atlas', () => {
@@ -90,6 +96,66 @@ test('database connector validates before connect, coalesces and checks actual d
   const bad = createDatabaseConnector({ mongooseClient: { connection: { readyState: 0, name: '' }, async connect() { this.connection.readyState = 1; this.connection.name = 'wrong'; }, async disconnect() {} }, environment: () => ({ NODE_ENV: 'production', MONGO_URI: 'mongodb://localhost/primepro' }) });
   await assert.rejects(bad(), /does not match/);
   await assert.rejects(createDatabaseConnector({ mongooseClient: fake, environment: () => ({ NODE_ENV: 'test', MONGO_URI: 'mongodb://localhost/primepro' }) })(), /disabled in test/);
+});
+
+test('Preview and Production database connectors accept only primepro before connecting', async () => {
+  for (const environment of [
+    { NODE_ENV: 'production', VERCEL_ENV: 'preview', MONGO_URI: 'mongodb://localhost/primepro' },
+    { NODE_ENV: 'production', VERCEL_ENV: 'production', MONGO_URI: 'mongodb://localhost/primepro' }
+  ]) {
+    const fake = { connection: { readyState: 0, name: '' }, async connect() { this.connection.readyState = 1; this.connection.name = 'primepro'; }, async disconnect() {} };
+    assert.equal(await createDatabaseConnector({ mongooseClient: fake, environment: () => environment })(), fake.connection);
+  }
+
+  for (const environment of [
+    { NODE_ENV: 'production', VERCEL_ENV: 'preview', MONGO_URI: 'mongodb://localhost/primepro_test' },
+    { NODE_ENV: 'production', VERCEL_ENV: 'production', MONGO_URI: 'mongodb://localhost/primepro_test' },
+    { NODE_ENV: 'production', VERCEL_ENV: 'preview', MONGO_URI: 'mongodb://localhost/other' },
+    { NODE_ENV: 'production', VERCEL_ENV: 'preview' }
+  ]) {
+    let connectCalled = false;
+    const fake = { connection: { readyState: 0, name: '' }, async connect() { connectCalled = true; }, async disconnect() {} };
+    await assert.rejects(createDatabaseConnector({ mongooseClient: fake, environment: () => environment })());
+    assert.equal(connectCalled, false);
+  }
+});
+
+test('/api/ready reports ready only for primepro in Preview and Production', async () => {
+  const names = ['NODE_ENV', 'VERCEL_ENV', 'MONGO_URI', 'JWT_SECRET', 'CLIENT_URL', 'DOCUMENT_STORAGE_PROVIDER', 'CRON_SECRET', 'BLOB_STORE_ID', 'VERCEL'];
+  const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
+  Object.assign(process.env, {
+    NODE_ENV: 'production', VERCEL_ENV: 'preview', MONGO_URI: 'mongodb://localhost/primepro',
+    JWT_SECRET: 'r'.repeat(48), CLIENT_URL: 'https://preview.example.invalid',
+    DOCUMENT_STORAGE_PROVIDER: 'vercel-blob', CRON_SECRET: 'c'.repeat(48), BLOB_STORE_ID: 'store', VERCEL: '1'
+  });
+  try {
+    const { createReadinessHandler } = await import(`../src/app.js?ready-test=${Date.now()}`);
+    const connection = {
+      readyState: 1,
+      name: 'primepro',
+      db: { admin: () => ({ async command() { return { ok: 1 }; } }) }
+    };
+    for (const vercelEnv of ['preview', 'production']) {
+      const handler = createReadinessHandler(connection, () => ({ NODE_ENV: 'production', VERCEL_ENV: vercelEnv }));
+      const response = { statusCode: 200, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } };
+      await handler({}, response);
+      assert.deepEqual(response.body, { status: 'ready' });
+    }
+
+    const wrongDatabaseHandler = createReadinessHandler({
+      readyState: 1,
+      name: 'primepro_test',
+      db: { admin: () => ({ async command() { return { ok: 1 }; } }) }
+    }, () => ({ NODE_ENV: 'production', VERCEL_ENV: 'preview' }));
+    const response = { statusCode: 200, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } };
+    await wrongDatabaseHandler({}, response);
+    assert.equal(response.statusCode, 503);
+    assert.deepEqual(response.body, { status: 'not_ready' });
+  } finally {
+    for (const name of names) {
+      if (previous[name] === undefined) delete process.env[name]; else process.env[name] = previous[name];
+    }
+  }
 });
 
 test('CORS permits only configured exact origins in production and local origins in development', () => {

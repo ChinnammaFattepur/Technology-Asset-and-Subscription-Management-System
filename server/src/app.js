@@ -57,18 +57,22 @@ app.use('/api', rateLimit({
 // Keep health checks useful during a database outage. Every other API request
 // waits for MongoDB before reaching a route that may read or write data.
 app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'PrimePro API' }));
-app.get('/api/ready', ensureDatabase, async (_req, res) => {
-  try {
-    const expected = process.env.NODE_ENV === 'test' ? 'primepro_test' : process.env.NODE_ENV === 'production' ? (process.env.VERCEL_ENV === 'preview' ? process.env.PRIMEPRO_PREVIEW_DATABASE : 'primepro') : null;
-    if ((expected && mongoose.connection.name !== expected) || mongoose.connection.readyState !== 1) {
+export function createReadinessHandler(connection, environment = () => process.env) {
+  return async (_req, res) => {
+    try {
+      const env = environment();
+      const expected = env.NODE_ENV === 'test' ? 'primepro_test' : env.NODE_ENV === 'production' || env.VERCEL_ENV === 'preview' ? 'primepro' : null;
+      if ((expected && connection.name !== expected) || connection.readyState !== 1) {
+        return res.status(503).json({ status: 'not_ready' });
+      }
+      await connection.db.admin().command({ ping: 1 });
+      return res.json({ status: 'ready' });
+    } catch {
       return res.status(503).json({ status: 'not_ready' });
     }
-    await mongoose.connection.db.admin().command({ ping: 1 });
-    return res.json({ status: 'ready' });
-  } catch {
-    return res.status(503).json({ status: 'not_ready' });
-  }
-});
+  };
+}
+app.get('/api/ready', ensureDatabase, createReadinessHandler(mongoose.connection));
 app.use('/api/internal/cron', internalCronRoutes);
 // Diagnostics include connection details; ensure all responses bypass browser and intermediary caches.
 app.use('/api/diagnostics', (_req, res, next) => {
