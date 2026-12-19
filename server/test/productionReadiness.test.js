@@ -77,8 +77,8 @@ test('production and Preview configuration require primepro, secrets and private
   assert.throws(() => assertProductionEnvironment({ ...preview, MONGO_URI: 'mongodb://localhost/other' }), /primepro database/);
 });
 
-test('test MongoDB URIs are isolated to local primepro_test and reject Atlas', () => {
-  assert.equal(validateTestMongoUri('mongodb://127.0.0.1:27017/primepro_test').database, 'primepro_test');
+test('test MongoDB URIs are isolated to local primepro_test replica set and reject Atlas', () => {
+  assert.equal(validateTestMongoUri('mongodb://127.0.0.1:27017/primepro_test?replicaSet=rs0').database, 'primepro_test');
   for (const uri of ['mongodb+srv://cluster.example.invalid/primepro_test', 'mongodb://atlas.example.invalid/primepro_test', 'mongodb://localhost/primepro', 'mongodb://localhost/primepro_test?dbName=other']) {
     assert.throws(() => validateTestMongoUri(uri));
   }

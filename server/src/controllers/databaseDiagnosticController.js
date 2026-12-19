@@ -27,3 +27,33 @@ export function createDatabaseDiagnosticHandler(connection = mongoose.connection
 }
 
 export const databaseDiagnostic = createDatabaseDiagnosticHandler();
+
+export function createDatabaseTopologyHandler(connection = mongoose.connection) {
+  return async function databaseTopology(_req, res) {
+    if (connection.readyState !== 1 || !connection.db) {
+      return res.status(503).json({ message: 'Database topology is unavailable.' });
+    }
+
+    let hello;
+    try {
+      hello = await connection.db.admin().command({ hello: 1 });
+    } catch {
+      // Do not return driver errors that may contain host or connection details.
+      return res.status(503).json({ message: 'Database topology is unavailable.' });
+    }
+
+    const servers = connection.client?.topology?.description?.servers;
+    const discoveredServerCount = servers && typeof servers.size === 'number' ? servers.size : null;
+
+    return res.json({
+      readyState: connection.readyState,
+      databaseName: connection.name || null,
+      replicaSetName: typeof hello.setName === 'string' ? hello.setName : null,
+      isPrimary: typeof hello.isWritablePrimary === 'boolean' ? hello.isWritablePrimary : null,
+      discoveredServerCount,
+      supportsLogicalSessions: hello.logicalSessionTimeoutMinutes != null
+    });
+  };
+}
+
+export const databaseTopology = createDatabaseTopologyHandler();

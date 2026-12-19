@@ -84,12 +84,15 @@ export async function runWithOptionalTransaction(work){
   }catch(err){
     const msg=String(err?.message||'');
     const isUnsupportedTx=
-      err?.code===20||
-      msg.includes('Transaction numbers are only allowed on a replica set')||
-      msg.includes('sessions are not supported')||
-      msg.includes('does not support retryable writes')||
-      msg.includes('Transaction');
-    if(isUnsupportedTx){
+      err?.code===20&&err?.codeName==='IllegalOperation'&&(
+        msg.includes('Transaction numbers are only allowed on a replica set')||
+        msg.includes('Only servers in a sharded cluster can start a new transaction')
+      );
+    const isLocalDevelopment=
+      process.env.NODE_ENV==='development'&&
+      !process.env.VERCEL&&
+      !['preview','production'].includes(process.env.VERCEL_ENV);
+    if(isUnsupportedTx&&isLocalDevelopment){
       return work(null);
     }
     throw err;

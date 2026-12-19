@@ -199,10 +199,8 @@ export async function approveRequest(req,res,next){
   try{
     const managerDepartment=req.user.role==='Manager'?await userDepartmentName(req.user):null;
     const result=await runWithOptionalTransaction(async session=>{
-      const [purchase,config]=await Promise.all([
-        PurchaseRequest.findById(req.params.id).session(session||null),
-        getApprovalConfig(session)
-      ]);
+      const purchase=await PurchaseRequest.findById(req.params.id).session(session||null);
+      const config=await getApprovalConfig(session);
       if(!purchase) return {status:404,body:{message:'Purchase request not found'}};
 
       const denial=assertApproverEligibility(req.user,purchase,config,managerDepartment);
@@ -310,10 +308,8 @@ export async function rejectRequest(req,res,next){
     }
 
     const result=await runWithOptionalTransaction(async session=>{
-      const [purchase,config]=await Promise.all([
-        PurchaseRequest.findById(req.params.id).session(session||null),
-        getApprovalConfig(session)
-      ]);
+      const purchase=await PurchaseRequest.findById(req.params.id).session(session||null);
+      const config=await getApprovalConfig(session);
       if(!purchase) return {status:404,body:{message:'Purchase request not found'}};
 
       const denial=assertApproverEligibility(req.user,purchase,config,managerDepartment);
@@ -386,10 +382,8 @@ export async function requestChanges(req,res,next){
     }
 
     const result=await runWithOptionalTransaction(async session=>{
-      const [purchase,config]=await Promise.all([
-        PurchaseRequest.findById(req.params.id).session(session||null),
-        getApprovalConfig(session)
-      ]);
+      const purchase=await PurchaseRequest.findById(req.params.id).session(session||null);
+      const config=await getApprovalConfig(session);
       if(!purchase) return {status:404,body:{message:'Purchase request not found'}};
 
       const denial=assertApproverEligibility(req.user,purchase,config,managerDepartment);

@@ -529,10 +529,19 @@ export async function createPayment(req,res,next){
       // Creating a payment never marks it as Paid automatically; confirmation is separate.
       const initialStatus=payload.dueDate<startOfToday?'Overdue':'Pending';
 
-      const [paymentId,transactionId]=await Promise.all([
-        generateSequentialCode(Payment,'paymentId','PAY',session),
-        generateSequentialCode(PaymentTransaction,'transactionId','TXN',session)
-      ]);
+      const paymentId = await generateSequentialCode(
+        Payment,
+        'paymentId',
+        'PAY',
+        session
+      );
+
+      const transactionId = await generateSequentialCode(
+        PaymentTransaction,
+        'transactionId',
+        'TXN',
+        session
+      );
 
       const [created]=await Payment.create([{
         paymentId,

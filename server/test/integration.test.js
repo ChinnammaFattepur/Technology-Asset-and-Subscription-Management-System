@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import dotenv from 'dotenv';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { after, before, describe, it } from 'node:test';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -24,10 +26,16 @@ import Service from '../src/models/Service.js';
 import User from '../src/models/User.js';
 import { connectIsolatedTestDB, validateTestMongoUri } from '../src/config/testDb.js';
 
+dotenv.config({
+  path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../.env.test'),
+  override: true,
+  quiet: true
+});
 process.env.NODE_ENV = 'test';
-// Integration tests are deliberately pinned to a local isolated database; any
-// MONGO_TEST_URI in a developer's ignored .env.test is not used by this suite.
-process.env.MONGO_TEST_URI = 'mongodb://127.0.0.1:27017/primepro_test?retryWrites=false';
+if (!process.env.MONGO_TEST_URI?.trim()) {
+  throw new Error('MONGO_TEST_URI is required for integration tests. Configure server/.env.test first.');
+}
+validateTestMongoUri(process.env.MONGO_TEST_URI.trim());
 process.env.JWT_SECRET = randomUUID() + randomUUID();
 process.env.JWT_EXPIRES_IN = '15m';
 const documentStorageDir = path.join(os.tmpdir(), `primepro-phase15-documents-${randomUUID()}`);
@@ -122,6 +130,7 @@ describe('PrimePro isolated API integration', () => {
     const resolved = await connectIsolatedTestDB();
     verifiedHost = resolved.host;
     assert.equal(resolved.database, 'primepro_test', 'refusing to write outside primepro_test');
+    assert.equal(resolved.replicaSet, 'rs0', 'refusing to run without the local transaction-capable replica set');
     assert.notEqual(resolved.database, 'primepro');
     assert.notEqual(resolved.database, 'expense_management');
     priorAuditIds = await AuditLog.distinct('_id');
@@ -276,7 +285,7 @@ describe('PrimePro isolated API integration', () => {
     assert.throws(() => validateTestMongoUri('mongodb://127.0.0.1:27017/expense_management'), /isolated primepro_test/);
     assert.throws(() => validateTestMongoUri('mongodb://127.0.0.1:27017/primepro_test?dbName=primepro'), /isolated primepro_test/);
     assert.throws(() => validateTestMongoUri('mongodb://127.0.0.1:27017/primepro_test?authSource=primepro'), /isolated primepro_test/);
-    assert.equal(validateTestMongoUri('mongodb://127.0.0.1:27017/primepro_test').database, 'primepro_test');
+    assert.equal(validateTestMongoUri('mongodb://127.0.0.1:27017/primepro_test?replicaSet=rs0').database, 'primepro_test');
   });
 
   it('authenticates all four roles without returning password fields', async () => {
@@ -1091,6 +1100,44 @@ describe('PrimePro isolated API integration', () => {
     const persisted = await request(`/notifications?search=${encodeURIComponent(purchase.data.requestId)}&status=read`, { token: managerToken });
     assert.equal(persisted.data.total, 1); assert.equal(persisted.data.items[0].read, true);
     assert.equal((await Notification.findById(notice._id)).read, true);
+  });
+
+  it('reports safe MongoDB topology details to Super Admins only', async () => {
+    assertTestDatabaseActive();
+    const adminToken = await loginAs(testUserIds[0]);
+    const managerToken = await loginAs(phase15Actors.managerId, phase15Actors.password);
+    const employeeToken = await loginAs(phase15Actors.requesterId, phase15Actors.password);
+    const viewerToken = await loginAs(testUserIds[3]);
+
+    const anonymous = await request('/diagnostics/topology');
+    assert.equal(anonymous.status, 401);
+    for (const token of [managerToken, employeeToken, viewerToken]) {
+      const denied = await request('/diagnostics/topology', { token });
+      assert.equal(denied.status, 403);
+    }
+
+    const result = await request('/diagnostics/topology', { token: adminToken });
+    assert.equal(result.status, 200);
+    assert.deepEqual(Object.keys(result.data).sort(), [
+      'databaseName',
+      'discoveredServerCount',
+      'isPrimary',
+      'readyState',
+      'replicaSetName',
+      'supportsLogicalSessions'
+    ].sort());
+    assert.equal(result.data.readyState, 1);
+    assert.equal(result.data.databaseName, 'primepro_test');
+    assert.equal(result.data.replicaSetName, 'rs0');
+    assert.equal(typeof result.data.isPrimary, 'boolean');
+    assert.ok(Number.isInteger(result.data.discoveredServerCount));
+    assert.ok(result.data.discoveredServerCount > 0);
+    assert.equal(result.data.supportsLogicalSessions, true);
+    const serialized = JSON.stringify(result.data).toLowerCase();
+    for (const sensitive of ['mongodb://', 'mongodb+srv://', 'hostname', 'username', 'password', 'token', 'credential']) {
+      assert.equal(serialized.includes(sensitive), false, `diagnostic response must not include ${sensitive}`);
+    }
+    assertTestDatabaseActive();
   });
 
   it('persists blocked authorization audit events and checks audit access restrictions', async () => {
