@@ -78,7 +78,7 @@ async function createPaymentRecord(page, reference, amount) {
 }
 
 test.beforeAll(async () => {
-  await mongoose.connect('mongodb://127.0.0.1:27017/primepro_test', { serverSelectionTimeoutMS: 3000 });
+  await mongoose.connect('mongodb://127.0.0.1:27017/primepro_test?replicaSet=rs0', { serverSelectionTimeoutMS: 3000 });
   if (mongoose.connection.name !== 'primepro_test' || mongoose.connection.host !== '127.0.0.1') {
     throw new Error('Phase 16.1 refused to run outside local primepro_test.');
   }
