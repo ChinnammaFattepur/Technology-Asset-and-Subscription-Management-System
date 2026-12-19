@@ -1,8 +1,11 @@
 import { test, expect } from '@playwright/test';
+import dotenv from 'dotenv';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SEED_TEST_PASSWORD, USERS } from '../../src/seed/seedConfig.js';
+import { getSeedTestPassword, USERS } from '../../src/seed/seedConfig.js';
+
+dotenv.config({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.env.test'), quiet: true });
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const screenshots = path.resolve(process.env.PHASE16_EVIDENCE_DIR || path.resolve(here, '../../test-results/phase16/screenshots'));
@@ -10,7 +13,7 @@ const evidence = [];
 const apiBase = process.env.PRIMEPRO_TEST_API_BASE || 'http://127.0.0.1:5001/api';
 const account = key => USERS.find(user => user.key === key);
 const moduleRoutes = [
-  ['Good Morning', '/'], ['Services & Subscriptions', '/services'], ['Renewals Management', '/renewals'],
+  ['Good Morning', '/dashboard'], ['Services & Subscriptions', '/services'], ['Renewals Management', '/renewals'],
   ['Purchase Management', '/purchases'], ['Approval Workflow', '/approvals'], ['Payment & Billing', '/payments'],
   ['Documents & Compliance', '/documents'], ['Reports & Analytics', '/reports'], ['Providers & Categories', '/providers'],
   ['User Management', '/users'], ['Audit Logs & Activity Monitoring', '/audit-logs'],
@@ -33,9 +36,9 @@ function watchBrowser(page, label) {
 async function login(page, user) {
   await page.goto('/login');
   await page.getByLabel('Email Address').fill(user.email);
-  await page.locator('input[type="password"]').fill(SEED_TEST_PASSWORD);
+  await page.locator('input[type="password"]').fill(getSeedTestPassword());
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/$/, { timeout: 15_000 });
+  await expect(page).toHaveURL(/\/dashboard(?:\/.*)?$/, { timeout: 15_000 });
   await expect(page.getByRole('button', { name: new RegExp(user.role) })).toBeVisible();
 }
 
@@ -47,6 +50,25 @@ async function saveScreenshot(page, name) {
 test.afterAll(async () => {
   await mkdir(screenshots, { recursive: true });
   await writeFile(path.join(screenshots, 'browser-evidence.json'), JSON.stringify(evidence, null, 2));
+});
+
+test('notification badge and report and role submenu links show their intended views', async ({ page }) => {
+  await login(page, account('admin'));
+  const token = await page.evaluate(() => localStorage.getItem('primepro_token'));
+  const summary = await page.request.get(`${apiBase}/notifications/summary`, { headers: { Authorization: `Bearer ${token}` } });
+  expect(summary.ok()).toBeTruthy();
+  const { unread } = await summary.json();
+  await expect(page.getByRole('button', { name: `Notifications (${unread} unread)` })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Toggle Reports & Analytics submenu' }).click();
+  await page.getByRole('button', { name: 'Usage Reports' }).click();
+  await expect(page).toHaveURL(/\/dashboard\/reports\?section=services$/);
+  await expect(page.getByRole('button', { name: 'Services', exact: true })).toHaveClass(/active/);
+
+  await page.getByRole('button', { name: 'Toggle User Management submenu' }).click();
+  await page.getByRole('button', { name: 'Roles & Access' }).click();
+  await expect(page).toHaveURL(/\/dashboard\/users\?view=roles$/);
+  await expect(page.locator('#users-role-overview')).toBeInViewport();
 });
 
 test('authentication, invalid credentials, protected navigation, and session persistence', async ({ page }) => {
@@ -92,7 +114,7 @@ test('all four roles can authenticate and open each module without a blank page'
       } else {
         await expect(page.getByRole('heading', { name: new RegExp(heading, 'i') }).first()).toBeVisible({ timeout: route === '/reports' ? 60_000 : 15_000 });
       }
-      if (key === 'admin') await saveScreenshot(page, `admin-${route === '/' ? 'dashboard' : route.slice(1)}`);
+      if (key === 'admin') await saveScreenshot(page, `admin-${route === '/dashboard' ? 'dashboard' : route.slice(1)}`);
     }
     if (key === 'admin') {
       const quickSearch = page.getByRole('textbox', { name: 'Search services, providers, invoices' });
@@ -146,13 +168,13 @@ test('desktop, laptop, tablet, and mobile viewports keep navigation and dashboar
   const sizes = [['desktop', 1920, 1080], ['laptop', 1366, 768], ['tablet', 768, 1024], ['mobile', 390, 844]];
   for (const [name, width, height] of sizes) {
     await page.setViewportSize({ width, height });
-    await page.goto('/');
+    await page.goto('/dashboard');
     await expect(page.getByRole('heading').first()).toBeVisible();
     await expect(page.locator('main').first()).toBeVisible();
     if (width <= 850) {
-      await page.getByRole('button', { name: /Expand sidebar|Collapse sidebar/ }).click();
+      await page.getByRole('button', { name: /Open navigation|Close navigation/ }).click();
       await expect(page.locator('aside[aria-label="Primary Navigation"]')).toBeVisible();
-      await page.getByRole('button', { name: 'Close navigation' }).click();
+      await page.locator('aside[aria-label="Primary Navigation"]').getByRole('button', { name: 'Close navigation' }).click();
     }
     await saveScreenshot(page, `viewport-${name}`);
   }

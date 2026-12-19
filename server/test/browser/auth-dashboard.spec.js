@@ -5,9 +5,9 @@ import mongoose from 'mongoose';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import User from '../../src/models/User.js';
-import { SEED_TEST_PASSWORD, USERS } from '../../src/seed/seedConfig.js';
+import { getSeedTestPassword, USERS } from '../../src/seed/seedConfig.js';
 
-dotenv.config({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.env'), quiet: true });
+dotenv.config({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.env.test'), quiet: true });
 
 const apiBase = process.env.PRIMEPRO_TEST_API_BASE || 'http://127.0.0.1:5010/api';
 const appBase = process.env.PRIMEPRO_TEST_WEB_URL || 'http://127.0.0.1:5175';
@@ -18,7 +18,7 @@ async function signIn(page, key) {
   const user = roleUsers[key];
   await page.goto(`${appBase}/login`);
   await page.getByLabel('Email Address').fill(user.email);
-  await page.locator('input[type="password"]').fill(SEED_TEST_PASSWORD);
+  await page.locator('input[type="password"]').fill(getSeedTestPassword());
   const loginResponse = page.waitForResponse(response =>
     response.url() === `${apiBase}/auth/login` && response.request().method() === 'POST'
   );
@@ -30,7 +30,7 @@ async function signIn(page, key) {
   );
   await page.getByRole('button', { name: 'Sign in' }).click();
   expect((await loginResponse).status()).toBe(200);
-  await expect(page).toHaveURL(`${appBase}/`);
+  await expect(page).toHaveURL(`${appBase}/dashboard`);
   expect((await dashboardResponse).status()).toBe(200);
   expect((await servicesResponse).status()).toBe(200);
   return user;
@@ -114,7 +114,7 @@ for (const mode of ['invalid', 'expired']) {
     );
     await page.reload();
     expect((await rejected).status()).toBe(401);
-    await expect(page).toHaveURL(`${appBase}/login`);
+    await expect(page).toHaveURL(new RegExp(`${appBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/login(?:\\?.*)?$`));
     await expect.poll(() => page.evaluate(() => ({
       token: localStorage.getItem('primepro_token'),
       user: localStorage.getItem('primepro_user')

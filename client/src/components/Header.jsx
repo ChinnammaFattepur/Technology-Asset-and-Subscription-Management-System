@@ -93,7 +93,7 @@ export default function Header({collapsed=false,mobileOpen=false,onToggleSidebar
           className="icon-btn notification"
           onClick={()=>navigate('/dashboard/notifications')}
           whileTap={{scale:0.94}}
-          aria-label={notificationCount>0?`Notifications (${notificationCount} upcoming renewals)`:'Notifications'}
+          aria-label={notificationCount>0?`Notifications (${notificationCount} unread)`:'Notifications'}
           title={notificationCount>0?`Notifications (${notificationCount})`:'Notifications'}
         >
           <Bell size={22}/>

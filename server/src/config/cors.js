@@ -14,10 +14,15 @@ const TEST_ORIGINS = new Set([
 const PRODUCTION_FRONTEND_ORIGIN = 'https://primepro-web.vercel.app';
 
 export function configuredClientOrigins(env = process.env) {
-  const configured = (env.CLIENT_URL || (env.NODE_ENV === 'production' ? '' : 'http://localhost:5173'))
+  const isVercelPreview = env.VERCEL_ENV === 'preview';
+  const configured = (env.CLIENT_URL || (env.NODE_ENV === 'production' || isVercelPreview ? '' : 'http://localhost:5173'))
     .split(',')
     .map(value => value.trim())
     .filter(Boolean);
+
+  if (isVercelPreview && configured.length === 0) {
+    throw new Error('Preview requires CLIENT_URL.');
+  }
 
   if (env.NODE_ENV === 'production' && configured.length === 0) {
     throw new Error('Production requires CLIENT_URL.');
@@ -40,6 +45,8 @@ export function configuredClientOrigins(env = process.env) {
       throw new Error('CLIENT_URL entries must be exact origins without paths or credentials.');
     }
   }
+
+  if (isVercelPreview) return new Set(configured);
 
   return new Set([
     ...configured,

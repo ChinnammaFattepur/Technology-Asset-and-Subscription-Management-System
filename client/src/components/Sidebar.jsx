@@ -79,7 +79,7 @@ const links=[
     icon:ChartNoAxesCombined,
     children:[
       {name:'Spend Analytics',path:'/reports'},
-      {name:'Usage Reports',path:'/reports?view=usage'}
+      {name:'Usage Reports',path:'/reports?section=services'}
     ]
   },
   {

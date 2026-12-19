@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { randomUUID } from 'node:crypto';
@@ -18,7 +19,9 @@ import PurchaseRequest from '../../src/models/PurchaseRequest.js';
 import ApprovalHistory from '../../src/models/ApprovalHistory.js';
 import Service from '../../src/models/Service.js';
 import User from '../../src/models/User.js';
-import { SEED_TEST_PASSWORD, USERS } from '../../src/seed/seedConfig.js';
+import { getSeedTestPassword, USERS } from '../../src/seed/seedConfig.js';
+
+dotenv.config({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.env.test'), quiet: true });
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const evidenceDir = path.resolve(here, '../../test-results/phase16_1');
@@ -35,14 +38,14 @@ async function login(page, key) {
   const user = typeof key === 'string' ? account(key) : key;
   await page.goto(`${appBase}/login`);
   await page.getByLabel('Email Address').fill(user.email);
-  await page.locator('input[type="password"]').fill(user.password || SEED_TEST_PASSWORD);
+  await page.locator('input[type="password"]').fill(user.password || getSeedTestPassword());
   const loginResponse = page.waitForResponse(response =>
     response.url().endsWith('/api/auth/login') && response.request().method() === 'POST'
   );
   await page.getByRole('button', { name: 'Sign in' }).click();
   const response = await loginResponse;
   expect(response.status(), 'Authentication API response status').toBe(200);
-  await expect(page).toHaveURL(`${appBase}/`, { timeout: 15_000 });
+  await expect(page).toHaveURL(`${appBase}/dashboard`, { timeout: 15_000 });
   await expect.poll(() => page.evaluate(() => Boolean(localStorage.getItem('primepro_token')))).toBe(true);
 }
 
@@ -62,6 +65,7 @@ async function createPaymentRecord(page, reference, amount) {
   await modal.getByPlaceholder('e.g. Amazon Web Services').fill(`${runId} Vendor`);
   await modal.getByPlaceholder('e.g. Engineering').fill('IT');
   await modal.getByPlaceholder('0.00').fill(String(amount));
+  await modal.locator('input[type="date"]').nth(1).fill(new Date(Date.now() + 86400000).toISOString().slice(0, 10));
   await modal.getByPlaceholder('UTR / NEFT / UPI Ref / Card Authorization ID').fill(reference);
   const responsePromise = page.waitForResponse(response =>
     response.url().endsWith('/api/payments') && response.request().method() === 'POST'
@@ -671,9 +675,13 @@ test('Users: create, assign role and department, deactivate, reactivate and rese
   await page.getByPlaceholder('Enter full name').fill(userName);
   await page.getByPlaceholder('name@company.com').fill(userEmail);
   await page.locator('input[type="password"]').last().fill('Phase162!Unique2026');
+  const createUserResponse = page.waitForResponse(response =>
+    response.url().endsWith('/api/users') && response.request().method() === 'POST'
+  );
   await page.getByRole('button', { name: 'Create user' }).click();
+  expect((await createUserResponse).status()).toBe(201);
   const userRow = page.getByRole('row').filter({ hasText: userEmail });
-  await expect(userRow).toBeVisible();
+  await expect(userRow).toBeVisible({ timeout: 15_000 });
   await userRow.getByTitle('Edit user').click();
   const department = page.getByLabel('Department');
   await department.click();

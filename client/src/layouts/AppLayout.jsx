@@ -11,14 +11,18 @@ export default function AppLayout(){
 
   useEffect(()=>{
     let active=true;
-    api.get('/dashboard/summary')
+    const loadNotificationCount=()=>api.get('/notifications/summary')
       .then(r=>{
         if(active){
-          setNotificationCount(Number(r.data?.upcomingRenewals||0));
+          setNotificationCount(Number(r.data?.unread||0));
         }
       })
       .catch(()=>{});
-    return ()=>{active=false};
+    loadNotificationCount();
+    const onFocus=()=>loadNotificationCount();
+    const interval=window.setInterval(loadNotificationCount,60000);
+    window.addEventListener('focus',onFocus);
+    return ()=>{active=false;window.clearInterval(interval);window.removeEventListener('focus',onFocus)};
   },[]);
 
   useEffect(()=>{

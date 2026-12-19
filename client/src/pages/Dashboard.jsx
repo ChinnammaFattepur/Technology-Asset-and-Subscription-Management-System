@@ -113,6 +113,8 @@ export default function Dashboard(){
   const {user}=useAuth();
   const [data,setData]=useState(null);
   const [services,setServices]=useState([]);
+  const [loadError,setLoadError]=useState('');
+  const [reloadKey,setReloadKey]=useState(0);
   const [chartMode,setChartMode]=useState('spend');
   const [dateRange,setDateRange]=useState(DATE_RANGES[0]);
   const [rangeOpen,setRangeOpen]=useState(false);
@@ -120,10 +122,16 @@ export default function Dashboard(){
 
   useEffect(()=>{
     let active=true;
-    api.get('/dashboard/summary').then(r=>{if(active) setData(r.data)}).catch(()=>{});
-    api.get('/services?limit=100').then(r=>{if(active) setServices(r.data.items||[])}).catch(()=>{});
+    setLoadError('');
+    Promise.allSettled([api.get('/dashboard/summary'),api.get('/services?limit=100')]).then(([summaryResult,servicesResult])=>{
+      if(!active)return;
+      if(summaryResult.status==='fulfilled')setData(summaryResult.value.data);
+      if(servicesResult.status==='fulfilled')setServices(servicesResult.value.data.items||[]);
+      const failure=[summaryResult,servicesResult].find(result=>result.status==='rejected');
+      if(failure)setLoadError(failure.reason?.response?.data?.message||'Some dashboard information could not be loaded.');
+    });
     return ()=>{active=false};
-  },[]);
+  },[reloadKey]);
 
   useEffect(()=>{
     const onClickOutside=e=>{
@@ -311,6 +319,7 @@ export default function Dashboard(){
       animate={{opacity:1,y:0}}
       transition={{duration:0.25,ease:'easeInOut'}}
     >
+      {loadError&&<div className="feedback-banner error" role="alert"><span>{loadError}</span><button type="button" className="ghost-btn compact" onClick={()=>setReloadKey(value=>value+1)}>Retry</button></div>}
       <div className="welcome-row">
         <div>
           <h1>

@@ -93,20 +93,42 @@ test('database connector validates before connect, coalesces and checks actual d
 });
 
 test('CORS permits only configured exact origins in production and local origins in development', () => {
-  const production = configuredClientOrigins({ NODE_ENV: 'production', CLIENT_URL: 'https://primepro-web.vercel.app,https://preview.example.invalid' });
+  const production = configuredClientOrigins({ NODE_ENV: 'production', VERCEL_ENV: 'production', CLIENT_URL: 'https://backend.example.invalid' });
   assert.equal(production.has('https://primepro-web.vercel.app'), true);
-  assert.equal(isAllowedClientOrigin('https://preview.example.invalid', production), true);
+  assert.equal(isAllowedClientOrigin('https://backend.example.invalid', production), true);
   assert.equal(isAllowedClientOrigin('https://unknown.example.invalid', production), false);
   assert.equal(isAllowedClientOrigin('http://localhost:5173', production), false);
   assert.throws(() => configuredClientOrigins({ NODE_ENV: 'production', CLIENT_URL: 'https://primepro-web.vercel.app/path' }), /exact origins/);
   const development = configuredClientOrigins({ NODE_ENV: 'development' });
   assert.equal(isAllowedClientOrigin('http://localhost:5173', development), true);
+  assert.equal(isAllowedClientOrigin('http://127.0.0.1:5173', development), true);
+  assert.equal(isAllowedClientOrigin('https://unknown.example.invalid', development), false);
+});
+
+test('Preview CORS allows only its exact configured frontend origin', () => {
+  const preview = configuredClientOrigins({
+    NODE_ENV: 'production',
+    VERCEL_ENV: 'preview',
+    CLIENT_URL: 'https://primepro-preview.example.invalid'
+  });
+
+  assert.deepEqual([...preview], ['https://primepro-preview.example.invalid']);
+  assert.equal(isAllowedClientOrigin('https://primepro-preview.example.invalid', preview), true);
+  assert.equal(isAllowedClientOrigin('https://primepro-web.vercel.app', preview), false);
+  assert.equal(isAllowedClientOrigin('https://unknown.example.invalid', preview), false);
+  assert.throws(() => configuredClientOrigins({ NODE_ENV: 'production', VERCEL_ENV: 'preview' }), /Preview requires CLIENT_URL/);
+  assert.throws(() => configuredClientOrigins({
+    NODE_ENV: 'production',
+    VERCEL_ENV: 'preview',
+    CLIENT_URL: 'https://primepro-preview.example.invalid/path'
+  }), /exact origins/);
 });
 
 test('production OPTIONS preflight returns CORS headers before API middleware', async () => {
-  const testEnvironment = ['NODE_ENV', 'CLIENT_URL', 'MONGO_URI', 'JWT_SECRET', 'DOCUMENT_STORAGE_PROVIDER', 'CRON_SECRET', 'BLOB_STORE_ID', 'VERCEL'];
+  const testEnvironment = ['NODE_ENV', 'VERCEL_ENV', 'CLIENT_URL', 'MONGO_URI', 'JWT_SECRET', 'DOCUMENT_STORAGE_PROVIDER', 'CRON_SECRET', 'BLOB_STORE_ID', 'VERCEL'];
   const previous = Object.fromEntries(testEnvironment.map(name => [name, process.env[name]]));
   process.env.NODE_ENV = 'production';
+  process.env.VERCEL_ENV = 'production';
   process.env.CLIENT_URL = 'https://primepro-web.vercel.app';
   process.env.MONGO_URI = 'mongodb://localhost/primepro';
   process.env.JWT_SECRET = 'test-secret-'.repeat(4);
